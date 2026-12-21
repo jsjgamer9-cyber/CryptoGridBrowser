@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/paneRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_pane_inactive"
+    android:orientation="vertical"
+    android:padding="1dp">
+
+    <!-- Compact per-window chrome bar -->
+    <LinearLayout
+        android:id="@+id/paneHeader"
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:background="@color/bg_surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="2dp">
+
+        <TextView
+            android:id="@+id/paneBadge"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:gravity="center"
+            android:text="W1"
+            android:textColor="@color/text_muted"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="24dp"
+            android:layout_height="26dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
+            android:padding="5dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_back" />
+
+        <ImageButton
+            android:id="@+id/btnForward"
+            android:layout_width="24dp"
+            android:layout_height="26dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Forward"
+            android:padding="5dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_forward" />
+
+        <EditText
+            android:id="@+id/urlInput"
+            android:layout_width="0dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_url_bar"
+            android:ellipsize="end"
+            android:hint="URL or search"
+            android:imeOptions="actionGo"
+            android:inputType="textUri"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_muted"
+            android:textSize="11sp" />
+
+        <ImageButton
+            android:id="@+id/btnReload"
+            android:layout_width="24dp"
+            android:layout_height="26dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Reload"
+            android:padding="5dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_reload" />
+
+        <ImageButton
+            android:id="@+id/btnDesktop"
+            android:layout_width="24dp"
+            android:layout_height="26dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Toggle Desktop Site"
+            android:padding="5dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_mobile" />
+
+        <ImageButton
+            android:id="@+id/btnBookmarks"
+            android:layout_width="24dp"
+            android:layout_height="26dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Quick Crypto Sites"
+            android:padding="5dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_bookmarks" />
+
+        <ImageButton
+            android:id="@+id/btnMaximize"
+            android:layout_width="24dp"
+            android:layout_height="26dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Maximize Window"
+            android:padding="5dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_maximize" />
+    </LinearLayout>
+
+    <!-- Thin loading bar -->
+    <ProgressBar
+        android:id="@+id/paneProgress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:max="100"
+        android:progressBackgroundTint="@color/bg_surface"
+        android:progressTint="@color/accent_green"
+        android:visibility="gone" />
+
+    <!-- Real WebView container -->
+    <FrameLayout
+        android:id="@+id/webContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/bg_primary" />
+
+</LinearLayout>
