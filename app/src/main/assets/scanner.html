@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>CryptoGrid Pro Confluence Scanner</title>
+<title>KALUA CRYPTO VIP Scanner</title>
 <style>
   :root {
     --bg: #0B0E14;
@@ -107,8 +107,14 @@
 
   .list { padding: 0 12px; display: flex; flex-direction: column; gap: 7px; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer; }
+  .card.top-rank { border-color: rgba(0,229,160,0.45); background: linear-gradient(90deg, rgba(0,229,160,0.06), var(--surface)); }
   .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .sym-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rank-pill {
+    font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 6px;
+    background: var(--green); color: #06120D;
+  }
+  .rank-pill.r-mid { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(240,185,11,0.4); }
   .sym { font-size: 14px; font-weight: 800; }
   .badge { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
   .b-fire { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(240,185,11,0.35); }
@@ -131,33 +137,51 @@
 
   .drawer-backdrop {
     position: absolute; inset: 0; background: rgba(0,0,0,0.82); z-index: 90;
-    display: none; align-items: flex-start; justify-content: center; padding: 16px 12px 48px;
+    display: none; align-items: flex-start; justify-content: center; padding: 14px 10px 48px;
   }
   .drawer-backdrop.open { display: flex; }
   .drawer {
-    position: relative; width: 100%; max-width: 520px; min-height: 240px; height: auto; overflow: visible;
+    position: relative; width: 100%; max-width: 520px; min-height: 260px; height: auto; overflow: visible;
     background: var(--surface); border: 1.5px solid var(--green);
-    border-radius: 14px; padding: 16px 16px 20px; box-shadow: 0 18px 48px rgba(0,0,0,0.75);
+    border-radius: 14px; padding: 14px 14px 20px; box-shadow: 0 18px 48px rgba(0,0,0,0.75);
   }
-  .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .drawer-title { font-size: 16px; font-weight: 800; }
   .close-btn {
     background: var(--surface2); border: 1px solid var(--border); color: var(--text);
     border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
-  .bar-row { margin: 10px 0; }
+
+  .chart-wrap {
+    margin-top: 8px; background: #090C11; border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px; position: relative;
+  }
+  .chart-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 10px; color: var(--muted); }
+  .live-tag { color: var(--green); font-weight: 800; }
+  canvas#liveChart { width: 100%; height: 150px; display: block; }
+
+  .audit-box {
+    margin-top: 10px; padding: 10px; border-radius: 9px;
+    background: var(--surface2); border: 1px solid var(--border);
+  }
+  .audit-verdict {
+    font-size: 12px; font-weight: 800; padding: 6px 8px; border-radius: 6px; margin-bottom: 8px;
+    text-align: center; letter-spacing: 0.03em;
+  }
+  .v-good { background: var(--green-soft); color: var(--green); border: 1px solid rgba(0,229,160,0.35); }
+  .v-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(240,185,11,0.35); }
+  .v-bad { background: var(--red-soft); color: var(--red); border: 1px solid rgba(246,70,93,0.4); }
+  .audit-row { display: flex; justify-content: space-between; font-size: 11px; padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,0.06); }
+  .audit-row:last-child { border-bottom: none; }
+
+  .bar-row { margin: 9px 0; }
   .bar-label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; color: var(--muted); }
-  .dual-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--surface2); }
+  .dual-bar { display: flex; height: 9px; border-radius: 99px; overflow: hidden; background: var(--surface2); }
   .dual-long { background: var(--green); height: 100%; }
   .dual-short { background: var(--red); height: 100%; }
-  .spark {
-    display: flex; align-items: flex-end; gap: 3px; height: 64px; margin-top: 8px;
-    background: var(--surface2); padding: 6px; border-radius: 8px; border: 1px solid var(--border);
-  }
-  .spark-bar { flex: 1; border-radius: 2px 2px 0 0; min-height: 3px; }
   .bt-box {
-    margin-top: 10px; padding: 9px 10px; border-radius: 8px;
-    background: var(--surface2); border: 1px solid var(--border); font-size: 11px; line-height: 1.45;
+    margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+    background: var(--surface2); border: 1px solid var(--border); font-size: 11px; line-height: 1.4;
   }
   .drawer-actions { display: flex; gap: 8px; margin-top: 12px; }
   .drawer-actions button {
@@ -165,8 +189,8 @@
   }
   .a-green { background: var(--green); color: #06120D; }
   .a-dark { background: var(--surface2); color: var(--text); border: 1px solid var(--border) !important; }
-  .empty { text-align: center; color: var(--muted); padding: 36px 16px; font-size: 12px; }
-  .tiny { font-size: 10px; color: var(--muted); margin-top: 6px; }
+  .empty { text-align: center; color: var(--muted); padding: 32px 16px; font-size: 12px; }
+  .tiny { font-size: 10px; color: var(--muted); margin-top: 3px; }
 </style>
 </head>
 <body>
@@ -182,7 +206,7 @@
     </div>
   </div>
   <div class="controls">
-    <input class="search-input" id="searchInput" type="text" placeholder="Search coin (HOME, SOL…)" />
+    <input class="search-input" id="searchInput" type="text" placeholder="Search coin (HOME, ESPORTS…)" />
     <button class="btn primary" id="btnDeepScan">Scan ALL</button>
     <button class="btn" id="btnSound">Sound: OFF</button>
     <button class="btn" id="btnRefresh">↻</button>
@@ -190,12 +214,12 @@
 </div>
 
 <div class="tabs">
-  <button class="tab active" data-tab="all">All Signals</button>
-  <button class="tab" data-tab="highconf">🎯 High Confluence</button>
+  <button class="tab active" data-tab="top10">🏆 Top 1–10 Pump</button>
+  <button class="tab" data-tab="all">All Signals</button>
+  <button class="tab" data-tab="cascade">📉 Cascade &amp; Risk</button>
   <button class="tab" data-tab="ignition">🔥 Ignition</button>
   <button class="tab" data-tab="whale">🐋 Whale Coil</button>
   <button class="tab" data-tab="squeeze">⚡ Squeeze Fuel</button>
-  <button class="tab" data-tab="dumprisk">🔻 Dump Risk</button>
   <button class="tab" data-tab="lowvol">😴 Quiet Bases</button>
 </div>
 
@@ -207,22 +231,22 @@
 <div class="stats-grid">
   <div class="stat"><div class="stat-k">Perps</div><div class="stat-v" id="stTotal">--</div></div>
   <div class="stat"><div class="stat-k">🔥 Ignition</div><div class="stat-v warn" id="stIgn">0</div></div>
-  <div class="stat"><div class="stat-k">🐋 Whale Coil</div><div class="stat-v" style="color:#60A5FA" id="stWhale">0</div></div>
-  <div class="stat"><div class="stat-k">⚡ Squeeze</div><div class="stat-v pos" id="stSqz">0</div></div>
+  <div class="stat"><div class="stat-k">🐋 Whale</div><div class="stat-v" style="color:#60A5FA" id="stWhale">0</div></div>
+  <div class="stat"><div class="stat-k">📉 Dump Risk</div><div class="stat-v neg" id="stDump">0</div></div>
 </div>
 
 <div class="watch-section">
   <div class="watch-head">
-    <div class="watch-title">🎯 Top Confluence Watchlist</div>
-    <div class="watch-note">Live Score · Not Guaranteed</div>
+    <div class="watch-title">🏆 #1–#10 Highest Pump Possibility</div>
+    <div class="watch-note">Live Feed · Tap Coin to Audit</div>
   </div>
   <div class="watch-strip" id="topWatchStrip">
-    <div class="watch-card empty-card">Scanning all USDT perps for confluence setups…</div>
+    <div class="watch-card empty-card">Scanning all USDT perps for #1–#10 pump candidates…</div>
   </div>
 </div>
 
 <div class="list" id="coinList">
-  <div class="empty">Connecting to Binance Futures…</div>
+  <div class="empty">Connecting to live Binance Futures…</div>
 </div>
 
 <div class="drawer-backdrop" id="drawerBackdrop">
@@ -230,11 +254,11 @@
     <div class="drawer-head">
       <div>
         <div class="drawer-title" id="dTitle">SYMBOL</div>
-        <div class="tiny" id="dSub">Binance USDT Perpetual</div>
+        <div class="tiny" id="dSub">Live Binance Futures Audit</div>
       </div>
       <button class="close-btn" id="btnCloseDrawer">✕ Close</button>
     </div>
-    <div id="dBody"><div class="empty">Loading live metrics…</div></div>
+    <div id="dBody"><div class="empty">Running Pump Capability Audit &amp; Live Chart…</div></div>
   </div>
 </div>
 
@@ -243,7 +267,7 @@ const FAPI = "https://fapi.binance.com";
 const state = {
   tickers: new Map(),
   metrics: new Map(),
-  activeTab: "all",
+  activeTab: "top10",
   search: "",
   soundOn: false,
   alerted: new Set(),
@@ -251,6 +275,10 @@ const state = {
   stopRequested: false,
   rateLimited: false,
   ws: null,
+  klineWs: null,
+  liveCandles: [],
+  activeSymbol: null,
+  lastRenderTs: 0,
 };
 
 const fmtPrice = (p) => {
@@ -276,8 +304,7 @@ function beep() {
   if (!state.soundOn) return;
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
+    const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = "triangle"; o.frequency.value = 880; g.gain.value = 0.08;
     o.connect(g); g.connect(ctx.destination); o.start();
     g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
@@ -299,7 +326,6 @@ function isUsdtPerp(sym) {
   return sym.endsWith("USDT") && !sym.includes("_") && !["USDCUSDT","FDUSDUSDT","TUSDUSDT","BUSDUSDT"].includes(sym);
 }
 
-// Technical indicators on 15m closes
 function calcEMA(arr, period) {
   if (arr.length < period) return arr[arr.length - 1] || 0;
   const k = 2 / (period + 1);
@@ -312,35 +338,27 @@ function calcRSI(closes, period = 14) {
   if (closes.length <= period) return 50;
   let gains = 0, losses = 0;
   for (let i = closes.length - period; i < closes.length; i++) {
-    const diff = closes[i] - closes[i - 1];
-    if (diff >= 0) gains += diff; else losses -= diff;
+    const d = closes[i] - closes[i - 1];
+    if (d >= 0) gains += d; else losses -= d;
   }
   if (losses === 0) return 100;
-  const rs = (gains / period) / (losses / period);
-  return 100 - 100 / (1 + rs);
+  return 100 - 100 / (1 + (gains / period) / (losses / period));
 }
 
-// Real historical 15m backtest (1.5% TP / 1.0% SL) on last 120 candles
 function backtest15m(k15) {
   if (!Array.isArray(k15) || k15.length < 40) return { wins: 0, losses: 0, wr: 0 };
   let wins = 0, losses = 0;
   const closes = k15.map(k => Number(k[4]));
   for (let i = 25; i < k15.length - 8; i++) {
     const slice = closes.slice(0, i + 1);
-    const ema9 = calcEMA(slice, 9);
-    const ema21 = calcEMA(slice, 21);
-    const rsi = calcRSI(slice, 14);
+    const bull = calcEMA(slice, 9) > calcEMA(slice, 21) && calcRSI(slice, 14) >= 48 && calcRSI(slice, 14) <= 68;
     const vol = Number(k15[i][7]);
     const avgV = k15.slice(i - 10, i).reduce((a, k) => a + Number(k[7]), 0) / 10;
-    const bullSignal = ema9 > ema21 && rsi >= 48 && rsi <= 68 && vol > avgV * 1.6;
-    if (!bullSignal) continue;
-    const entry = closes[i];
-    const tp = entry * 1.015;
-    const sl = entry * 0.990;
+    if (!bull || vol <= avgV * 1.6) continue;
+    const entry = closes[i], tp = entry * 1.015, sl = entry * 0.990;
     for (let j = i + 1; j < Math.min(i + 16, k15.length); j++) {
-      const hi = Number(k15[j][2]), lo = Number(k15[j][3]);
-      if (lo <= sl) { losses++; i = j; break; }
-      if (hi >= tp) { wins++; i = j; break; }
+      if (Number(k15[j][3]) <= sl) { losses++; i = j; break; }
+      if (Number(k15[j][2]) >= tp) { wins++; i = j; break; }
     }
   }
   const total = wins + losses;
@@ -349,7 +367,14 @@ function backtest15m(k15) {
 
 async function loadTickers() {
   try {
-    const data = await fetchJson(`${FAPI}/fapi/v1/ticker/24hr`);
+    const [data, prems] = await Promise.all([
+      fetchJson(`${FAPI}/fapi/v1/ticker/24hr`),
+      fetchJson(`${FAPI}/fapi/v1/premiumIndex`).catch(() => []),
+    ]);
+    const fundMap = new Map();
+    if (Array.isArray(prems)) {
+      for (const p of prems) fundMap.set(p.symbol, Number(p.lastFundingRate) * 100);
+    }
     for (const t of data) {
       if (!isUsdtPerp(t.symbol)) continue;
       state.tickers.set(t.symbol, {
@@ -357,6 +382,7 @@ async function loadTickers() {
         price: Number(t.lastPrice),
         chg24: Number(t.priceChangePercent),
         quoteVol: Number(t.quoteVolume),
+        funding: fundMap.get(t.symbol) ?? 0,
       });
     }
     updateBtcPill();
@@ -378,11 +404,18 @@ function connectWs() {
       try {
         for (const t of JSON.parse(ev.data)) {
           if (!isUsdtPerp(t.s)) continue;
+          const prev = state.tickers.get(t.s) || {};
           state.tickers.set(t.s, {
-            symbol: t.s, price: Number(t.c), chg24: Number(t.P), quoteVol: Number(t.q)
+            symbol: t.s, price: Number(t.c), chg24: Number(t.P), quoteVol: Number(t.q),
+            funding: prev.funding ?? 0
           });
         }
         updateBtcPill();
+        const now = Date.now();
+        if (now - state.lastRenderTs > 2500) {
+          state.lastRenderTs = now;
+          renderList();
+        }
       } catch {}
     };
   } catch {}
@@ -397,17 +430,18 @@ function updateBtcPill() {
   el.className = pctCls(btc.chg24);
 }
 
-async function analyzeSymbol(symbol, deepBacktest = false) {
+async function analyzeSymbol(symbol, deepAudit = false) {
   const reqs = [
-    fetchJson(`${FAPI}/fapi/v1/klines?symbol=${symbol}&interval=1m&limit=16`),
-    fetchJson(`${FAPI}/futures/data/topLongShortPositionRatio?symbol=${symbol}&period=15m&limit=2`).catch(() => []),
+    fetchJson(`${FAPI}/fapi/v1/klines?symbol=${symbol}&interval=1m&limit=28`),
+    fetchJson(`${FAPI}/futures/data/topLongShortPositionRatio?symbol=${symbol}&period=15m&limit=3`).catch(() => []),
     fetchJson(`${FAPI}/futures/data/globalLongShortAccountRatio?symbol=${symbol}&period=15m&limit=2`).catch(() => []),
     fetchJson(`${FAPI}/futures/data/openInterestHist?symbol=${symbol}&period=5m&limit=4`).catch(() => []),
   ];
-  if (deepBacktest) {
+  if (deepAudit) {
     reqs.push(fetchJson(`${FAPI}/fapi/v1/klines?symbol=${symbol}&interval=15m&limit=120`).catch(() => []));
+    reqs.push(fetchJson(`${FAPI}/fapi/v1/depth?symbol=${symbol}&limit=20`).catch(() => null));
   }
-  const [k1m, topLs, globalLs, oi5m, k15] = await Promise.all(reqs);
+  const [k1m, topLs, globalLs, oi5m, k15, depth] = await Promise.all(reqs);
   if (!Array.isArray(k1m) || k1m.length < 10) return null;
 
   const baseCandles = k1m.slice(0, k1m.length - 3);
@@ -422,21 +456,25 @@ async function analyzeSymbol(symbol, deepBacktest = false) {
   const volMult = avgBaseVol > 50 ? peakVol / avgBaseVol : (peakVol > 250000 ? 25 : 1);
 
   const lastTop = topLs[topLs.length - 1];
+  const prevTop = topLs.length >= 2 ? topLs[0] : null;
   const lastGlob = globalLs[globalLs.length - 1];
   const topLongPct = lastTop ? Number(lastTop.longAccount) * 100 : null;
+  const whalesTrimming = (lastTop && prevTop) ? (Number(lastTop.longAccount) < Number(prevTop.longAccount) - 0.005) : false;
   const globShortPct = lastGlob ? Number(lastGlob.shortAccount) * 100 : null;
   const globLongPct = lastGlob ? Number(lastGlob.longAccount) * 100 : null;
 
-  let oiChgPct = null;
+  let oiChgPct = null, oiUsd = null;
   if (oi5m.length >= 2) {
     const firstOi = Number(oi5m[0].sumOpenInterest);
     const lastOi = Number(oi5m[oi5m.length - 1].sumOpenInterest);
+    oiUsd = Number(oi5m[oi5m.length - 1].sumOpenInterestValue);
     oiChgPct = firstOi > 0 ? ((lastOi - firstOi) / firstOi) * 100 : 0;
   }
 
   const t = state.tickers.get(symbol);
   const price = t ? t.price : peakClose;
   const chg24 = t ? t.chg24 : 0;
+  const funding = t ? t.funding : 0;
 
   let bt = null, emaBull = null, rsi14 = null;
   if (Array.isArray(k15) && k15.length >= 40) {
@@ -446,33 +484,48 @@ async function analyzeSymbol(symbol, deepBacktest = false) {
     bt = backtest15m(k15);
   }
 
+  // Order book depth analysis (only in deepAudit)
+  let bidDepthUsd = null, askDepthUsd = null;
+  if (depth && Array.isArray(depth.bids) && Array.isArray(depth.asks)) {
+    bidDepthUsd = depth.bids.reduce((s, b) => s + Number(b[0]) * Number(b[1]), 0);
+    askDepthUsd = depth.asks.reduce((s, a) => s + Number(a[0]) * Number(a[1]), 0);
+  }
+
   const isIgnition = volMult >= 8 && peakVol >= 50000 && peakChg >= 1.2 && peakBuyPct >= 52;
   const isWhaleCoil = topLongPct !== null && globLongPct !== null &&
     ((topLongPct >= 66 && globLongPct <= 58 && Math.abs(chg24) <= 12) ||
      (topLongPct <= 34 && globLongPct >= 42 && Math.abs(chg24) <= 12));
   const isSqueeze = (globShortPct !== null && globShortPct >= 58) && (oiChgPct !== null && oiChgPct >= 4);
-  const isDumpRisk = (globLongPct !== null && globLongPct >= 57) &&
-    (topLongPct === null || topLongPct < globLongPct) &&
-    ((peakBuyPct <= 43 && volMult >= 2.2) || (chg24 >= 8 && globLongPct >= 58));
 
-  // Confluence score (0-100)
-  let conf = 0;
+  // ESPORTSUSDT-style Pre-Dump & Liquidation Cascade Detector:
+  // Crowded retail longs + positive funding + (whales trimming OR heavy taker sell warning shot OR sharp OI drop)
+  const isDumpRisk = (
+    (globLongPct !== null && globLongPct >= 57) &&
+    (funding >= 0.008) &&
+    (whalesTrimming || (peakBuyPct <= 43 && volMult >= 2.0) || (oiChgPct !== null && oiChgPct <= -3.0) || chg24 >= 10)
+  ) || (oiChgPct !== null && oiChgPct <= -6.0 && peakBuyPct <= 44);
+
+  // Pump Possibility Score (0 - 100) for Top 1-10 Ranking
+  let pumpScore = 0;
   if (topLongPct != null && globLongPct != null) {
     const edge = topLongPct - globLongPct;
-    if (topLongPct >= 60 && edge > 5) conf += Math.min(35, Math.round((topLongPct - 52) + edge * 0.7));
+    if (topLongPct >= 60 && edge > 5) pumpScore += Math.min(34, Math.round((topLongPct - 52) + edge * 0.7));
   }
-  if (volMult >= 3 && peakBuyPct >= 52) conf += Math.min(30, Math.round(volMult * 2.2));
-  if (oiChgPct != null && oiChgPct > 0.5) conf += Math.min(15, Math.round(oiChgPct * 2));
-  if (globShortPct != null && globShortPct >= 52) conf += Math.min(10, Math.round((globShortPct - 50) * 0.7));
-  if (chg24 >= -6 && chg24 <= 18) conf += 10;
-  else if (chg24 > 35) conf -= 18;
-  conf = Math.max(0, Math.min(100, conf));
+  if (volMult >= 2.5 && peakBuyPct >= 52) pumpScore += Math.min(28, Math.round(volMult * 2.2));
+  if (oiChgPct != null && oiChgPct > 0.5) pumpScore += Math.min(16, Math.round(oiChgPct * 2.2));
+  if (funding <= -0.02) pumpScore += Math.min(14, Math.round(Math.abs(funding) * 30));
+  if (globShortPct != null && globShortPct >= 54) pumpScore += Math.min(10, Math.round((globShortPct - 50) * 0.7));
+  if (chg24 >= -6 && chg24 <= 18) pumpScore += 10;
+  else if (chg24 > 35) pumpScore -= 20;
+  if (isDumpRisk) pumpScore -= 25;
+  pumpScore = Math.max(0, Math.min(100, pumpScore));
 
   const side = (isDumpRisk || (topLongPct != null && topLongPct < 36 && peakBuyPct < 48)) ? "SHORT" : "LONG";
   const info = {
-    symbol, price, side, volMult, peakVol, peakChg, peakBuyPct,
-    topLongPct, globShortPct, globLongPct, oiChgPct,
-    isIgnition, isWhaleCoil, isSqueeze, isDumpRisk, conf, bt, emaBull, rsi14, k1m
+    symbol, price, chg24, funding, side, volMult, peakVol, peakChg, peakBuyPct,
+    topLongPct, whalesTrimming, globShortPct, globLongPct, oiChgPct, oiUsd,
+    isIgnition, isWhaleCoil, isSqueeze, isDumpRisk, conf: pumpScore,
+    bt, emaBull, rsi14, bidDepthUsd, askDepthUsd, k1m
   };
   state.metrics.set(symbol, info);
 
@@ -480,9 +533,9 @@ async function analyzeSymbol(symbol, deepBacktest = false) {
     state.alerted.add(symbol);
     beep();
   }
-  if (conf >= 65 && window.AndroidBridge && window.AndroidBridge.onSignalCandidate) {
+  if (pumpScore >= 65 && !isDumpRisk && window.AndroidBridge && window.AndroidBridge.onSignalCandidate) {
     try {
-      window.AndroidBridge.onSignalCandidate(symbol, side, price, conf, isIgnition ? "IGNITION" : "WHALE_COIL");
+      window.AndroidBridge.onSignalCandidate(symbol, side, price, pumpScore, isIgnition ? "IGNITION" : "WHALE_COIL");
     } catch {}
   }
   return info;
@@ -526,36 +579,40 @@ async function runDeepScan() {
   btn.textContent = "Scan ALL"; btn.classList.add("primary"); btn.classList.remove("active");
 }
 
+function getTop10Ranked() {
+  const list = [];
+  for (const [sym, m] of state.metrics.entries()) {
+    const t = state.tickers.get(sym);
+    if (t && m.conf > 0 && !m.isDumpRisk) list.push({ sym, m, t });
+  }
+  list.sort((a, b) => b.m.conf - a.m.conf);
+  return list.slice(0, 10);
+}
+
 function updateStats() {
-  let ign = 0, whale = 0, sqz = 0;
+  let ign = 0, whale = 0, dump = 0;
   for (const m of state.metrics.values()) {
     if (m.isIgnition) ign++;
     if (m.isWhaleCoil) whale++;
-    if (m.isSqueeze) sqz++;
+    if (m.isDumpRisk) dump++;
   }
   document.getElementById("stIgn").textContent = ign;
   document.getElementById("stWhale").textContent = whale;
-  document.getElementById("stSqz").textContent = sqz;
+  document.getElementById("stDump").textContent = dump;
   renderTopWatchlist();
 }
 
 function renderTopWatchlist() {
   const strip = document.getElementById("topWatchStrip");
-  const list = [];
-  for (const [sym, m] of state.metrics.entries()) {
-    const t = state.tickers.get(sym);
-    if (t && m.conf >= 28) list.push({ sym, m, t });
-  }
-  list.sort((a, b) => b.m.conf - a.m.conf);
-  const top = list.slice(0, 8);
+  const top = getTop10Ranked();
   if (!top.length) {
-    strip.innerHTML = `<div class="watch-card empty-card">${state.scanning ? `Scanning (${state.metrics.size} checked)… strong setups pin here.` : "Tap Scan ALL to find setups."}</div>`;
+    strip.innerHTML = `<div class="watch-card empty-card">${state.scanning ? `Scanning (${state.metrics.size} checked)… #1–#10 pump candidates pin here.` : "Tap Scan ALL to rank #1–#10 coins."}</div>`;
     return;
   }
-  strip.innerHTML = top.map(({ sym, m, t }) => `
+  strip.innerHTML = top.map(({ sym, m, t }, idx) => `
     <div class="watch-card" onclick="openInspector('${sym}')">
       <div class="wc-top">
-        <span class="wc-sym">${sym.replace("USDT","")}</span>
+        <span class="wc-sym">#${idx + 1} ${sym.replace("USDT","")}</span>
         <span class="wc-score">${m.conf}/100</span>
       </div>
       <div class="wc-price">${fmtPrice(t.price)} <span class="${pctCls(t.chg24)}">${t.chg24 >= 0 ? "+" : ""}${t.chg24.toFixed(1)}%</span></div>
@@ -567,57 +624,166 @@ function renderList() {
   updateStats();
   const q = state.search.trim().toUpperCase();
   const tab = state.activeTab;
+  const el = document.getElementById("coinList");
+
+  if (tab === "top10") {
+    let ranked = getTop10Ranked();
+    if (q) ranked = ranked.filter(x => x.sym.includes(q));
+    if (!ranked.length) {
+      el.innerHTML = `<div class="empty">${state.scanning ? "Ranking #1–#10 highest pump possibility coins…" : "No ranked coins yet. Tap Scan ALL."}</div>`;
+      return;
+    }
+    el.innerHTML = ranked.map(({ sym, m, t }, idx) => buildCardHtml(t, m, idx + 1)).join("");
+    return;
+  }
+
   let rows = Array.from(state.tickers.values());
   if (q) rows = rows.filter(t => t.symbol.includes(q));
-  if (tab === "highconf") rows = rows.filter(t => (state.metrics.get(t.symbol)?.conf || 0) >= 50);
+  if (tab === "cascade") rows = rows.filter(t => state.metrics.get(t.symbol)?.isDumpRisk);
   else if (tab === "ignition") rows = rows.filter(t => state.metrics.get(t.symbol)?.isIgnition);
   else if (tab === "whale") rows = rows.filter(t => state.metrics.get(t.symbol)?.isWhaleCoil);
   else if (tab === "squeeze") rows = rows.filter(t => state.metrics.get(t.symbol)?.isSqueeze);
-  else if (tab === "dumprisk") rows = rows.filter(t => state.metrics.get(t.symbol)?.isDumpRisk);
   else if (tab === "lowvol") rows = rows.filter(t => Math.abs(t.chg24) <= 4 && t.quoteVol < 25000000);
 
   rows.sort((a, b) => {
     const ma = state.metrics.get(a.symbol), mb = state.metrics.get(b.symbol);
     if (tab === "lowvol") return a.quoteVol - b.quoteVol;
+    if (tab === "cascade") return (mb?.globLongPct || 0) - (ma?.globLongPct || 0);
     const sa = ma ? ma.conf : 0, sb = mb ? mb.conf : 0;
     if (sb !== sa) return sb - sa;
     return Math.abs(b.chg24) - Math.abs(a.chg24);
   });
 
-  const el = document.getElementById("coinList");
   const shown = rows.slice(0, q ? 100 : 120);
   if (!shown.length) { el.innerHTML = `<div class="empty">No matching coins yet.</div>`; return; }
+  el.innerHTML = shown.map(t => buildCardHtml(t, state.metrics.get(t.symbol), null)).join("");
+}
 
-  el.innerHTML = shown.map(t => {
-    const m = state.metrics.get(t.symbol);
-    let badges = "";
-    if (m?.isIgnition) badges += `<span class="badge b-fire">🔥 ${m.volMult.toFixed(0)}×</span>`;
-    if (m?.isWhaleCoil) badges += `<span class="badge b-whale">🐋 ${m.topLongPct >= 66 ? "LONG" : "SHORT"}</span>`;
-    if (m?.isSqueeze) badges += `<span class="badge b-squeeze">⚡ Squeeze</span>`;
-    if (m?.isDumpRisk) badges += `<span class="badge b-dump">🔻 Dump Risk</span>`;
-    if (m && m.conf >= 55) badges += `<span class="badge b-trend">${m.conf}/100</span>`;
-    if (!badges && Math.abs(t.chg24) <= 3 && t.quoteVol < 30000000) badges = `<span class="badge b-dead">Flat Base</span>`;
+function buildCardHtml(t, m, rankNum) {
+  let badges = "";
+  if (rankNum != null) {
+    badges += `<span class="rank-pill ${rankNum > 3 ? "r-mid" : ""}">#${rankNum}</span>`;
+  }
+  if (m?.isIgnition) badges += `<span class="badge b-fire">🔥 ${m.volMult.toFixed(0)}×</span>`;
+  if (m?.isWhaleCoil) badges += `<span class="badge b-whale">🐋 ${m.topLongPct >= 66 ? "LONG" : "SHORT"}</span>`;
+  if (m?.isSqueeze) badges += `<span class="badge b-squeeze">⚡ Squeeze</span>`;
+  if (m?.isDumpRisk) badges += `<span class="badge b-dump">🔻 Cascade Risk</span>`;
+  if (m && m.conf >= 50) badges += `<span class="badge b-trend">${m.conf}/100</span>`;
+  if (!badges && Math.abs(t.chg24) <= 3 && t.quoteVol < 30000000) badges = `<span class="badge b-dead">Flat Base</span>`;
 
-    return `
-      <div class="card" onclick="openInspector('${t.symbol}')">
-        <div class="card-top">
-          <div class="sym-wrap">
-            <span class="sym">${t.symbol.replace("USDT","")}<span style="color:var(--muted);font-size:11px">/USDT</span></span>
-            ${badges}
-          </div>
-          <div class="price-col">
-            <div class="price">${fmtPrice(t.price)}</div>
-            <div class="chg ${pctCls(t.chg24)}">${t.chg24 >= 0 ? "+" : ""}${t.chg24.toFixed(2)}%</div>
-          </div>
+  return `
+    <div class="card ${rankNum != null && rankNum <= 3 ? "top-rank" : ""}" onclick="openInspector('${t.symbol}')">
+      <div class="card-top">
+        <div class="sym-wrap">
+          ${rankNum != null ? "" : ""}
+          <span class="sym">${t.symbol.replace("USDT","")}<span style="color:var(--muted);font-size:11px">/USDT</span></span>
+          ${badges}
         </div>
-        <div class="metrics">
-          <div><div class="m-k">24h Vol</div><div class="m-v">${fmtUsd(t.quoteVol)}</div></div>
-          <div><div class="m-k">1m Spike</div><div class="m-v ${m?.volMult >= 8 ? "warn" : ""}">${m ? m.volMult.toFixed(1) + "×" : "—"}</div></div>
-          <div><div class="m-k">Whale L%</div><div class="m-v ${m?.topLongPct >= 65 ? "pos" : ""}">${m?.topLongPct != null ? m.topLongPct.toFixed(0) + "% L" : "—"}</div></div>
-          <div><div class="m-k">Ret S% / OI</div><div class="m-v">${m?.globShortPct != null ? m.globShortPct.toFixed(0) + "%S" : "—"} · ${m?.oiChgPct != null ? (m.oiChgPct >= 0 ? "+" : "") + m.oiChgPct.toFixed(1) + "%" : "—"}</div></div>
+        <div class="price-col">
+          <div class="price">${fmtPrice(t.price)}</div>
+          <div class="chg ${pctCls(t.chg24)}">${t.chg24 >= 0 ? "+" : ""}${t.chg24.toFixed(2)}%</div>
         </div>
-      </div>`;
-  }).join("");
+      </div>
+      <div class="metrics">
+        <div><div class="m-k">24h Vol</div><div class="m-v">${fmtUsd(t.quoteVol)}</div></div>
+        <div><div class="m-k">1m Spike</div><div class="m-v ${m?.volMult >= 8 ? "warn" : ""}">${m ? m.volMult.toFixed(1) + "×" : "—"}</div></div>
+        <div><div class="m-k">Whale L%</div><div class="m-v ${m?.topLongPct >= 65 ? "pos" : ""}">${m?.topLongPct != null ? m.topLongPct.toFixed(0) + "% L" : "—"}</div></div>
+        <div><div class="m-k">Ret S% / OI</div><div class="m-v">${m?.globShortPct != null ? m.globShortPct.toFixed(0) + "%S" : "—"} · ${m?.oiChgPct != null ? (m.oiChgPct >= 0 ? "+" : "") + m.oiChgPct.toFixed(1) + "%" : "—"}</div></div>
+      </div>
+    </div>`;
+}
+
+function drawCandles(canvas, candles) {
+  if (!canvas || !candles.length) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth || 320, h = canvas.clientHeight || 150;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const highs = candles.map(c => Number(c[2]));
+  const lows = candles.map(c => Number(c[3]));
+  const maxP = Math.max(...highs), minP = Math.min(...lows);
+  const range = (maxP - minP) || (maxP * 0.001) || 1;
+  const padT = 10, padB = 26, chartH = h - padT - padB;
+  const yOf = (p) => padT + ((maxP - p) / range) * chartH;
+
+  // Grid lines
+  ctx.strokeStyle = "rgba(255,255,255,0.06)";
+  ctx.lineWidth = 1;
+  for (let g = 0; g <= 3; g++) {
+    const yy = padT + (chartH * g) / 3;
+    ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(w, yy); ctx.stroke();
+  }
+
+  const maxV = Math.max(...candles.map(c => Number(c[7])), 1);
+  const step = w / candles.length;
+  const cw = Math.max(3, step * 0.62);
+
+  candles.forEach((c, i) => {
+    const o = Number(c[1]), hi = Number(c[2]), lo = Number(c[3]), cl = Number(c[4]), vol = Number(c[7]);
+    const up = cl >= o;
+    const col = up ? "#00E5A0" : "#F6465D";
+    const x = i * step + step * 0.5;
+
+    // Volume bar at bottom
+    const vh = Math.max(2, (vol / maxV) * 20);
+    ctx.fillStyle = up ? "rgba(0,229,160,0.28)" : "rgba(246,70,93,0.28)";
+    ctx.fillRect(x - cw / 2, h - vh, cw, vh);
+
+    // Wick
+    ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x, yOf(hi)); ctx.lineTo(x, yOf(lo)); ctx.stroke();
+
+    // Body
+    const y1 = yOf(o), y2 = yOf(cl);
+    const bh = Math.max(1.5, Math.abs(y2 - y1));
+    ctx.fillStyle = col;
+    ctx.fillRect(x - cw / 2, Math.min(y1, y2), cw, bh);
+  });
+
+  // Live price dashed line
+  const lastC = Number(candles[candles.length - 1][4]);
+  const ly = yOf(lastC);
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = "rgba(240,185,11,0.75)";
+  ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(w, ly); ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function startLiveChartStream(symbol) {
+  stopLiveChartStream();
+  state.activeSymbol = symbol;
+  try {
+    const ws = new WebSocket(`wss://fstream.binance.com/ws/${symbol.toLowerCase()}@kline_1m`);
+    state.klineWs = ws;
+    ws.onmessage = (ev) => {
+      try {
+        const k = JSON.parse(ev.data).k;
+        if (!k || state.activeSymbol !== symbol) return;
+        const bar = [k.t, k.o, k.h, k.l, k.c, k.v, k.T, k.q, k.n, k.V, k.Q, "0"];
+        const arr = state.liveCandles;
+        if (arr.length && Number(arr[arr.length - 1][0]) === k.t) {
+          arr[arr.length - 1] = bar;
+        } else {
+          arr.push(bar);
+          if (arr.length > 28) arr.shift();
+        }
+        const liveEl = document.getElementById("chartLivePrice");
+        if (liveEl) liveEl.textContent = "LIVE $" + fmtPrice(k.c);
+        drawCandles(document.getElementById("liveChart"), arr);
+      } catch {}
+    };
+  } catch {}
+}
+
+function stopLiveChartStream() {
+  state.activeSymbol = null;
+  if (state.klineWs) {
+    try { state.klineWs.close(); } catch {}
+    state.klineWs = null;
+  }
 }
 
 async function openInspector(symbol) {
@@ -627,40 +793,66 @@ async function openInspector(symbol) {
   const sub = document.getElementById("dSub");
   const body = document.getElementById("dBody");
   backdrop.classList.add("open");
-  const y = Math.max(16, (window.scrollY || document.documentElement.scrollTop || 0) + 24);
+  const y = Math.max(12, (window.scrollY || document.documentElement.scrollTop || 0) + 20);
   drawer.style.marginTop = y + "px";
   setTimeout(() => { try { drawer.scrollIntoView({ behavior: "smooth", block: "center" }); } catch {} }, 20);
 
   title.textContent = symbol;
   const t = state.tickers.get(symbol);
   sub.textContent = t ? `Price ${fmtPrice(t.price)} · 24h ${t.chg24 >= 0 ? "+" : ""}${t.chg24.toFixed(2)}% · Vol ${fmtUsd(t.quoteVol)}` : "";
-  body.innerHTML = `<div class="empty">Running 15m backtest + live order flow check…</div>`;
+  body.innerHTML = `<div class="empty">Auditing order-book depth, whale flow &amp; live 1m chart…</div>`;
 
   try {
     const m = await analyzeSymbol(symbol, true);
     if (!m) { body.innerHTML = `<div class="empty">No data.</div>`; return; }
-    const maxV = Math.max(...m.k1m.map(k => Number(k[7])), 1);
-    const bars = m.k1m.map(k => {
-      const v = Number(k[7]), up = Number(k[4]) >= Number(k[1]);
-      return `<div class="spark-bar" style="height:${Math.max(4, Math.round((v / maxV) * 52))}px;background:${up ? "var(--green)" : "var(--red)"}"></div>`;
-    }).join("");
+
+    state.liveCandles = m.k1m.slice();
     const topL = m.topLongPct ?? 50, globL = m.globLongPct ?? 50;
     const isLong = m.side === "LONG";
     const sl = isLong ? m.price * 0.988 : m.price * 1.012;
     const tp = isLong ? m.price * 1.025 : m.price * 0.975;
+
+    // Pump Capability Checks
+    const hasDepth = m.bidDepthUsd !== null && m.bidDepthUsd >= 40000;
+    const hasWhale = m.topLongPct !== null && m.topLongPct >= 60 && m.topLongPct > globL;
+    const hasSqueeze = m.funding <= -0.01 || (m.globShortPct !== null && m.globShortPct >= 55);
+    const hasVol = m.volMult >= 2.5 && m.peakBuyPct >= 52;
+    const hasOi = m.oiChgPct !== null && m.oiChgPct > 0.5;
+    const safeFromDump = !m.isDumpRisk;
+
+    let verdictCls = "v-warn", verdictTxt = `MODERATE PUMP CAPABILITY (${m.conf}/100)`;
+    if (m.isDumpRisk) {
+      verdictCls = "v-bad";
+      verdictTxt = `⚠️ HIGH DUMP / CASCADE RISK — AVOID LONGS`;
+    } else if (m.conf >= 62 && safeFromDump) {
+      verdictCls = "v-good";
+      verdictTxt = `✅ HIGH PUMP CAPABILITY (${m.conf}/100)`;
+    }
+
     const btTxt = m.bt && (m.bt.wins + m.bt.losses) > 0
-      ? `<strong>${m.bt.wr}% real backtest win rate</strong> (${m.bt.wins} TP / ${m.bt.losses} SL) on last 120 × 15m candles (1.5% TP / 1.0% SL)`
-      : `Not enough 15m crossover triggers in last 120 candles`;
+      ? `<strong>${m.bt.wr}% 15m backtest win rate</strong> (${m.bt.wins} TP / ${m.bt.losses} SL, last 120 candles)`
+      : `No recent 15m EMA crossover triggers`;
 
     body.innerHTML = `
-      <div class="metrics" style="border-top:none;margin-top:0;padding-top:0;">
-        <div><div class="m-k">Score</div><div class="m-v pos">${m.conf}/100</div></div>
-        <div><div class="m-k">1m Spike</div><div class="m-v warn">${m.volMult.toFixed(1)}×</div></div>
-        <div><div class="m-k">15m EMA</div><div class="m-v ${m.emaBull ? "pos" : "neg"}">${m.emaBull == null ? "—" : (m.emaBull ? "BULL" : "BEAR")}</div></div>
-        <div><div class="m-k">RSI(14)</div><div class="m-v">${m.rsi14 != null ? m.rsi14.toFixed(1) : "—"}</div></div>
+      <div class="chart-wrap">
+        <div class="chart-top">
+          <span>1m Live Candles + Volume</span>
+          <span class="live-tag" id="chartLivePrice">LIVE $${fmtPrice(m.price)}</span>
+        </div>
+        <canvas id="liveChart"></canvas>
       </div>
 
-      <div class="bt-box">${btTxt}</div>
+      <div class="audit-box">
+        <div class="audit-verdict ${verdictCls}">${verdictTxt}</div>
+        <div class="audit-row"><span>1. Order-Book Depth (Top 20)</span><span>${m.bidDepthUsd != null ? (hasDepth ? "✅ " : "⚠️ Thin ") + fmtUsd(m.bidDepthUsd) + " Bids" : "—"}</span></div>
+        <div class="audit-row"><span>2. Whale Long Edge</span><span>${hasWhale ? "✅" : "⚠️"} Top ${topL.toFixed(0)}% vs Ret ${globL.toFixed(0)}%</span></div>
+        <div class="audit-row"><span>3. Squeeze Fuel (Funding/Shorts)</span><span>${hasSqueeze ? "✅" : "—"} Fund ${m.funding.toFixed(3)}% · ${(100-globL).toFixed(0)}%S</span></div>
+        <div class="audit-row"><span>4. 1m Volume &amp; Buy Pressure</span><span>${hasVol ? "✅" : "—"} ${m.volMult.toFixed(1)}× (${m.peakBuyPct.toFixed(0)}% Buy)</span></div>
+        <div class="audit-row"><span>5. Open Interest Flow (15m)</span><span>${hasOi ? "✅" : "—"} ${m.oiChgPct != null ? (m.oiChgPct >= 0 ? "+" : "") + m.oiChgPct.toFixed(1) + "%" : "—"}</span></div>
+        <div class="audit-row"><span>6. Cascade / Dump Guard</span><span>${safeFromDump ? "✅ Low Cascade Risk" : "❌ Crowded Longs + Selling"}</span></div>
+      </div>
+
+      <div class="bt-box">${btTxt} · 15m EMA: <strong>${m.emaBull == null ? "—" : (m.emaBull ? "BULL" : "BEAR")}</strong> · RSI: <strong>${m.rsi14 != null ? m.rsi14.toFixed(1) : "—"}</strong></div>
 
       <div class="bar-row">
         <div class="bar-label"><span>🐋 Whales</span><span><strong class="pos">${topL.toFixed(1)}% L</strong> · ${(100 - topL).toFixed(1)}% S</span></div>
@@ -671,12 +863,13 @@ async function openInspector(symbol) {
         <div class="dual-bar"><div class="dual-long" style="width:${globL}%"></div><div class="dual-short" style="width:${100 - globL}%"></div></div>
       </div>
 
-      <div class="spark">${bars}</div>
-
       <div class="drawer-actions">
         <button class="a-green" onclick="sendToTerminal('${symbol}','${m.side}',${m.price},${sl},${tp},${m.conf})">⚡ Trade in Terminal</button>
         <button class="a-dark" onclick="sendToBrowser('${symbol}')">📊 TradingView</button>
       </div>`;
+
+    drawCandles(document.getElementById("liveChart"), state.liveCandles);
+    startLiveChartStream(symbol);
     renderList();
   } catch (e) {
     body.innerHTML = `<div class="empty">Error: ${e.message}</div>`;
@@ -684,20 +877,24 @@ async function openInspector(symbol) {
 }
 
 function sendToTerminal(symbol, side, price, sl, tp, score) {
-  document.getElementById("drawerBackdrop").classList.remove("open");
+  closeModal();
   if (window.AndroidBridge && window.AndroidBridge.openInTerminal) {
     window.AndroidBridge.openInTerminal(symbol, side, price, sl, tp, score);
   }
 }
 function sendToBrowser(symbol) {
-  document.getElementById("drawerBackdrop").classList.remove("open");
+  closeModal();
   if (window.AndroidBridge && window.AndroidBridge.openInBrowser) {
     window.AndroidBridge.openInBrowser(symbol);
   }
 }
+function closeModal() {
+  stopLiveChartStream();
+  document.getElementById("drawerBackdrop").classList.remove("open");
+}
 
-document.getElementById("btnCloseDrawer").onclick = () => document.getElementById("drawerBackdrop").classList.remove("open");
-document.getElementById("drawerBackdrop").onclick = (e) => { if (e.target.id === "drawerBackdrop") e.target.classList.remove("open"); };
+document.getElementById("btnCloseDrawer").onclick = closeModal;
+document.getElementById("drawerBackdrop").onclick = (e) => { if (e.target.id === "drawerBackdrop") closeModal(); };
 document.getElementById("searchInput").oninput = (e) => { state.search = e.target.value; renderList(); };
 document.getElementById("btnDeepScan").onclick = runDeepScan;
 document.getElementById("btnRefresh").onclick = async () => { await loadTickers(); runDeepScan(); };
