@@ -117,6 +117,51 @@ class PreferencesManager(context: Context) {
             .apply()
     }
 
+    // --- Binance API & Auto-Trader Settings ---
+    var tradingMode: TradingMode
+        get() = TradingMode.fromId(prefs.getString(KEY_TRADING_MODE, TradingMode.PAPER.id))
+        set(value) = prefs.edit().putString(KEY_TRADING_MODE, value.id).apply()
+
+    var binanceApiKey: String
+        get() = prefs.getString(KEY_API_KEY, "").orEmpty()
+        set(value) = prefs.edit().putString(KEY_API_KEY, value.trim()).apply()
+
+    var binanceApiSecret: String
+        get() = prefs.getString(KEY_API_SECRET, "").orEmpty()
+        set(value) = prefs.edit().putString(KEY_API_SECRET, value.trim()).apply()
+
+    var autoTradeArmed: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_ARMED, false)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_ARMED, value).apply()
+
+    var autoMarginUsd: Double
+        get() = prefs.getFloat(KEY_AUTO_MARGIN, 2.0f).toDouble()
+        set(value) = prefs.edit().putFloat(KEY_AUTO_MARGIN, value.toFloat().coerceIn(1f, 5000f)).apply()
+
+    var autoLeverage: Int
+        get() = prefs.getInt(KEY_AUTO_LEV, 5).coerceIn(1, 25)
+        set(value) = prefs.edit().putInt(KEY_AUTO_LEV, value.coerceIn(1, 25)).apply()
+
+    var autoTpPct: Double
+        get() = prefs.getFloat(KEY_AUTO_TP, 2.5f).toDouble()
+        set(value) = prefs.edit().putFloat(KEY_AUTO_TP, value.toFloat().coerceIn(0.4f, 50f)).apply()
+
+    var autoSlPct: Double
+        get() = prefs.getFloat(KEY_AUTO_SL, 1.2f).toDouble()
+        set(value) = prefs.edit().putFloat(KEY_AUTO_SL, value.toFloat().coerceIn(0.3f, 25f)).apply()
+
+    var autoMinScore: Int
+        get() = prefs.getInt(KEY_AUTO_MIN_SCORE, 70).coerceIn(40, 95)
+        set(value) = prefs.edit().putInt(KEY_AUTO_MIN_SCORE, value.coerceIn(40, 95)).apply()
+
+    var autoMaxDailyLossUsd: Double
+        get() = prefs.getFloat(KEY_AUTO_MAX_LOSS, 5.0f).toDouble()
+        set(value) = prefs.edit().putFloat(KEY_AUTO_MAX_LOSS, value.toFloat().coerceIn(1f, 10000f)).apply()
+
+    var paperBalanceUsd: Double
+        get() = prefs.getFloat(KEY_PAPER_BAL, 100.0f).toDouble()
+        set(value) = prefs.edit().putFloat(KEY_PAPER_BAL, value.toFloat().coerceAtLeast(0f)).apply()
+
     companion object {
         private const val KEY_LAYOUT_MODE = "layout_mode"
         private const val KEY_AD_BLOCK = "ad_block_enabled"
@@ -129,5 +174,16 @@ class PreferencesManager(context: Context) {
         private const val KEY_PANE_URL = "pane_url"
         private const val KEY_PANE_DESKTOP = "pane_desktop"
         private const val KEY_CUSTOM_BOOKMARKS = "custom_bookmarks"
+        private const val KEY_TRADING_MODE = "trading_mode"
+        private const val KEY_API_KEY = "binance_api_key"
+        private const val KEY_API_SECRET = "binance_api_secret"
+        private const val KEY_AUTO_ARMED = "auto_trade_armed"
+        private const val KEY_AUTO_MARGIN = "auto_margin_usd"
+        private const val KEY_AUTO_LEV = "auto_leverage"
+        private const val KEY_AUTO_TP = "auto_tp_pct"
+        private const val KEY_AUTO_SL = "auto_sl_pct"
+        private const val KEY_AUTO_MIN_SCORE = "auto_min_score"
+        private const val KEY_AUTO_MAX_LOSS = "auto_max_daily_loss"
+        private const val KEY_PAPER_BAL = "paper_balance_usd"
     }
 }

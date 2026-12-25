@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>CryptoGrid Ignition & Whale-Coil Scanner</title>
+<style>
+  :root {
+    --bg: #0B0E14;
+    --surface: #11161F;
+    --surface2: #171E2A;
+    --border: #1F2836;
+    --green: #00E5A0;
+    --green-soft: rgba(0,229,160,0.14);
+    --red: #F6465D;
+    --red-soft: rgba(246,70,93,0.14);
+    --amber: #F0B90B;
+    --amber-soft: rgba(240,185,11,0.14);
+    --blue: #3B82F6;
+    --blue-soft: rgba(59,130,246,0.14);
+    --text: #E6EDF3;
+    --muted: #8B949E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; min-height: 100%; }
+  body { position: relative; padding-bottom: 40px; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(17,22,31,0.96); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 12px;
+  }
+  .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
+  .brand-dot.off { background: var(--red); box-shadow: none; animation: none; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .brand h1 { font-size: 14px; font-weight: 800; letter-spacing: 0.03em; }
+  .brand span { color: var(--green); }
+
+  .btc-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface2); border: 1px solid var(--border);
+    padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+  .warn { color: var(--amber); }
+
+  .controls {
+    display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .search-input {
+    flex: 1; min-width: 110px; height: 32px;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 7px;
+    color: var(--text); padding: 0 10px; font-size: 12px; outline: none;
+  }
+  .search-input:focus { border-color: var(--green); }
+  .btn {
+    height: 32px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text); font-size: 11px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn.primary { background: var(--green); color: #06120D; border-color: var(--green); }
+  .btn.active { border-color: var(--green); color: var(--green); background: var(--green-soft); }
+  .btn:disabled { opacity: 0.5; cursor: wait; }
+
+  .tabs {
+    display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px 6px; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 6px 11px; border-radius: 99px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .tab.active { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+
+  .progress-wrap { padding: 0 12px 8px; display: none; }
+  .progress-wrap.show { display: block; }
+  .progress-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .progress-bar { height: 4px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: var(--green); transition: width 0.2s; }
+
+  .banner {
+    margin: 6px 12px; padding: 8px 10px; border-radius: 8px; font-size: 11px; line-height: 1.4;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  }
+  .banner strong { color: var(--text); }
+  .banner.err { background: var(--red-soft); border-color: var(--red); color: #FFD0D6; }
+
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 4px 12px 10px;
+  }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+  }
+  .stat-k { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-v { font-size: 14px; font-weight: 800; margin-top: 2px; }
+
+  .list { padding: 0 12px; display: flex; flex-direction: column; gap: 7px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; cursor: pointer; transition: border-color 0.15s;
+  }
+  .card:hover, .card.selected { border-color: var(--green); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .sym-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sym { font-size: 14px; font-weight: 800; letter-spacing: 0.02em; }
+  .badge {
+    font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .b-fire { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(240,185,11,0.35); }
+  .b-whale { background: var(--blue-soft); color: #60A5FA; border: 1px solid rgba(59,130,246,0.35); }
+  .b-squeeze { background: var(--green-soft); color: var(--green); border: 1px solid rgba(0,229,160,0.35); }
+  .b-dead { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+  .price-col { text-align: right; }
+  .price { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .chg { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px;
+    padding-top: 8px; border-top: 1px solid var(--border);
+  }
+  .m-k { font-size: 9px; color: var(--muted); text-transform: uppercase; }
+  .m-v { font-size: 11px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; }
+
+  /* Drawer modal — viewport-safe (no vh units, never collapses in WebView) */
+  .drawer-backdrop {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.80); z-index: 90;
+    display: none; align-items: flex-start; justify-content: center;
+    padding: 16px 12px 48px;
+  }
+  .drawer-backdrop.open { display: flex; }
+  .drawer {
+    position: relative;
+    width: 100%; max-width: 520px; min-height: 220px; height: auto; overflow: visible;
+    background: var(--surface); border: 1.5px solid var(--green);
+    border-radius: 14px; padding: 16px 16px 22px;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.72);
+  }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .drawer-title { font-size: 16px; font-weight: 800; }
+  .close-btn {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .bar-row { margin: 10px 0; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; color: var(--muted); }
+  .dual-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--surface2); }
+  .dual-long { background: var(--green); height: 100%; }
+  .dual-short { background: var(--red); height: 100%; }
+  .spark {
+    display: flex; align-items: flex-end; gap: 3px; height: 64px; margin-top: 8px;
+    background: var(--surface2); padding: 6px; border-radius: 8px; border: 1px solid var(--border);
+  }
+  .spark-bar { flex: 1; border-radius: 2px 2px 0 0; min-height: 3px; }
+  .drawer-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .drawer-actions a {
+    flex: 1; text-align: center; text-decoration: none; padding: 9px; border-radius: 8px;
+    font-size: 12px; font-weight: 800;
+  }
+  .a-green { background: var(--green); color: #06120D; }
+  .a-dark { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+
+  .empty { text-align: center; color: var(--muted); padding: 36px 16px; font-size: 12px; }
+  .tiny { font-size: 10px; color: var(--muted); margin-top: 6px; }
+
+  /* Pinned Top Pattern Watchlist Strip */
+  .watch-section { padding: 2px 12px 10px; }
+  .watch-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .watch-title { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--green); }
+  .watch-note { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .watch-strip {
+    display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+  }
+  .watch-strip::-webkit-scrollbar { display: none; }
+  .watch-card {
+    min-width: 152px; max-width: 168px; flex: 0 0 auto;
+    background: linear-gradient(180deg, rgba(0,229,160,0.09), var(--surface));
+    border: 1px solid rgba(0,229,160,0.42); border-radius: 10px;
+    padding: 8px 9px; cursor: pointer;
+  }
+  .watch-card.empty-card {
+    min-width: 100%; max-width: 100%; background: var(--surface); border-color: var(--border);
+    color: var(--muted); font-size: 11px; text-align: center; padding: 12px;
+  }
+  .wc-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .wc-sym { font-size: 13px; font-weight: 800; }
+  .wc-score {
+    font-size: 10px; font-weight: 800; padding: 2px 5px; border-radius: 4px;
+    background: var(--green-soft); color: var(--green);
+  }
+  .wc-price { font-size: 11px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .wc-meta { font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-row">
+    <div class="brand">
+      <div class="brand-dot" id="wsDot"></div>
+      <h1>CRYPTO<span>GRID</span> SCANNER</h1>
+    </div>
+    <div class="btc-pill" id="btcPill">
+      <span>BTC</span> <span id="btcPrice">--</span> <span id="btcChg">--</span>
+    </div>
+  </div>
+  <div class="controls">
+    <input class="search-input" id="searchInput" type="text" placeholder="Search coin (HOME, SOL…)" />
+    <button class="btn primary" id="btnDeepScan">Scan ALL</button>
+    <button class="btn" id="btnSound">Sound: OFF</button>
+    <button class="btn" id="btnRefresh">↻</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="all">All Signals</button>
+  <button class="tab" data-tab="ignition">🔥 Ignition (1m/5m)</button>
+  <button class="tab" data-tab="whale">🐋 Whale Coil</button>
+  <button class="tab" data-tab="squeeze">⚡ Squeeze Fuel</button>
+  <button class="tab" data-tab="lowvol">😴 Quiet Bases</button>
+</div>
+
+<div class="progress-wrap" id="progWrap">
+  <div class="progress-label"><span id="progText">Scanning Binance Futures…</span><span id="progPct">0%</span></div>
+  <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+</div>
+
+<div class="banner" id="infoBanner">
+  <strong>HOMEUSDT pattern loaded:</strong> Watches for (1) <strong>1m volume spikes ≥ 8×</strong> from a quiet base (like <code>15:21 IST</code>: <code>$0.2K → $1.31M</code>), (2) <strong>Whale vs Retail divergence</strong> (Top Traders heavily long/short while coin is flat), and (3) <strong>Retail Short % + OI surge</strong> (squeeze fuel).
+</div>
+
+<div class="stats-grid">
+  <div class="stat"><div class="stat-k">Perps</div><div class="stat-v" id="stTotal">--</div></div>
+  <div class="stat"><div class="stat-k">🔥 Ignition</div><div class="stat-v warn" id="stIgn">0</div></div>
+  <div class="stat"><div class="stat-k">🐋 Whale Coil</div><div class="stat-v" style="color:#60A5FA" id="stWhale">0</div></div>
+  <div class="stat"><div class="stat-k">⚡ Squeeze</div><div class="stat-v pos" id="stSqz">0</div></div>
+</div>
+
+<div class="watch-section">
+  <div class="watch-head">
+    <div class="watch-title">🎯 Top HOME-Pattern Watchlist</div>
+    <div class="watch-note">Signal Score · Not Guaranteed</div>
+  </div>
+  <div class="watch-strip" id="topWatchStrip">
+    <div class="watch-card empty-card">Scanning all USDT perps for dead-base whale coils + early 1m volume spikes…</div>
+  </div>
+</div>
+
+<div class="list" id="coinList">
+  <div class="empty">Connecting to live Binance Futures market data…</div>
+</div>
+
+<!-- Coin Inspector Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop">
+  <div class="drawer" id="drawer">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title" id="dTitle">SYMBOL</div>
+        <div class="tiny" id="dSub">Binance USDT Perpetual</div>
+      </div>
+      <button class="close-btn" id="btnCloseDrawer">✕ Close</button>
+    </div>
+    <div id="dBody"><div class="empty">Loading live metrics…</div></div>
+  </div>
+</div>
+
+<script>
+const FAPI = "https://fapi.binance.com";
+const state = {
+  tickers: new Map(),
+  metrics: new Map(), // symbol -> deep scan object
+  activeTab: "all",
+  search: "",
+  soundOn: false,
+  alerted: new Set(),
+  scanning: false,
+  stopRequested: false,
+  rateLimited: false,
+  ws: null,
+};
+
+const fmtPrice = (p) => {
+  const n = Number(p);
+  if (!isFinite(n)) return "--";
+  if (n >= 1000) return n.toLocaleString("en-US", { maximumFractionDigits: 1 });
+  if (n >= 1) return n.toFixed(3);
+  if (n >= 0.01) return n.toFixed(5);
+  return n.toFixed(6);
+};
+const fmtUsd = (v) => {
+  const n = Number(v);
+  if (!isFinite(n)) return "--";
+  if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+  if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+  if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+  return "$" + n.toFixed(0);
+};
+const pctCls = (v) => (Number(v) >= 0 ? "pos" : "neg");
+
+function beep() {
+  if (!state.soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "triangle"; o.frequency.value = 880;
+    g.gain.value = 0.08;
+    o.connect(g); g.connect(ctx.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.28);
+    o.stop(ctx.currentTime + 0.3);
+  } catch {}
+}
+
+function showError(msg) {
+  const b = document.getElementById("infoBanner");
+  b.className = "banner err";
+  b.innerHTML = "<strong>Connection note:</strong> " + msg;
+}
+
+async function fetchJson(url) {
+  const res = await fetch(url, { cache: "no-store" });
+  if (res.status === 429 || res.status === 418) {
+    state.rateLimited = true;
+    throw new Error("RATE_LIMIT_" + res.status);
+  }
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function isUsdtPerp(sym) {
+  return sym.endsWith("USDT") && !sym.includes("_") && !["USDCUSDT","FDUSDUSDT","TUSDUSDT","BUSDUSDT"].includes(sym);
+}
+
+async function loadTickers() {
+  try {
+    const data = await fetchJson(`${FAPI}/fapi/v1/ticker/24hr`);
+    for (const t of data) {
+      if (!isUsdtPerp(t.symbol)) continue;
+      state.tickers.set(t.symbol, {
+        symbol: t.symbol,
+        price: Number(t.lastPrice),
+        chg24: Number(t.priceChangePercent),
+        quoteVol: Number(t.quoteVolume),
+        high: Number(t.highPrice),
+        low: Number(t.lowPrice),
+        count: Number(t.count),
+      });
+    }
+    updateBtcPill();
+    document.getElementById("stTotal").textContent = state.tickers.size;
+    renderList();
+  } catch (e) {
+    showError("Could not reach Binance Futures API (" + e.message + "). Open this file in CryptoGrid Browser with internet access.");
+  }
+}
+
+function connectWs() {
+  try {
+    if (state.ws) state.ws.close();
+    const ws = new WebSocket("wss://fstream.binance.com/ws/!ticker@arr");
+    state.ws = ws;
+    const dot = document.getElementById("wsDot");
+    ws.onopen = () => dot.classList.remove("off");
+    ws.onclose = () => {
+      dot.classList.add("off");
+      setTimeout(connectWs, 5000);
+    };
+    ws.onerror = () => dot.classList.add("off");
+    ws.onmessage = (ev) => {
+      try {
+        const arr = JSON.parse(ev.data);
+        for (const t of arr) {
+          if (!isUsdtPerp(t.s)) continue;
+          const prev = state.tickers.get(t.s) || {};
+          state.tickers.set(t.s, {
+            symbol: t.s,
+            price: Number(t.c),
+            chg24: Number(t.P),
+            quoteVol: Number(t.q),
+            high: Number(t.h),
+            low: Number(t.l),
+            count: Number(t.n || prev.count || 0),
+          });
+        }
+        updateBtcPill();
+      } catch {}
+    };
+  } catch {}
+}
+
+function updateBtcPill() {
+  const btc = state.tickers.get("BTCUSDT");
+  if (!btc) return;
+  document.getElementById("btcPrice").textContent = "$" + fmtPrice(btc.price);
+  const el = document.getElementById("btcChg");
+  el.textContent = (btc.chg24 >= 0 ? "+" : "") + btc.chg24.toFixed(2) + "%";
+  el.className = pctCls(btc.chg24);
+}
+
+// Analyze a single symbol using the exact real HOMEUSDT pre-pump & ignition signals
+async function analyzeSymbol(symbol) {
+  const [k1m, topLs, globalLs, oi5m] = await Promise.all([
+    fetchJson(`${FAPI}/fapi/v1/klines?symbol=${symbol}&interval=1m&limit=16`),
+    fetchJson(`${FAPI}/futures/data/topLongShortPositionRatio?symbol=${symbol}&period=15m&limit=2`).catch(() => []),
+    fetchJson(`${FAPI}/futures/data/globalLongShortAccountRatio?symbol=${symbol}&period=15m&limit=2`).catch(() => []),
+    fetchJson(`${FAPI}/futures/data/openInterestHist?symbol=${symbol}&period=5m&limit=4`).catch(() => []),
+  ]);
+
+  if (!Array.isArray(k1m) || k1m.length < 10) return null;
+
+  // Baseline = median/average of first 12 candles (excluding latest 3)
+  const baseCandles = k1m.slice(0, k1m.length - 3);
+  const avgBaseVol = baseCandles.reduce((a, k) => a + Number(k[7]), 0) / baseCandles.length;
+  const recent = k1m.slice(-3);
+  const peakRecent = recent.reduce((best, k) => (Number(k[7]) > Number(best[7]) ? k : best), recent[0]);
+  const peakVol = Number(peakRecent[7]);
+  const peakOpen = Number(peakRecent[1]);
+  const peakClose = Number(peakRecent[4]);
+  const peakChg = peakOpen > 0 ? ((peakClose - peakOpen) / peakOpen) * 100 : 0;
+  const peakBuyPct = peakVol > 0 ? (Number(peakRecent[10]) / peakVol) * 100 : 50;
+  const volMult = avgBaseVol > 50 ? peakVol / avgBaseVol : (peakVol > 250000 ? 25 : 1);
+
+  const lastTop = topLs[topLs.length - 1];
+  const lastGlob = globalLs[globalLs.length - 1];
+  const topLongPct = lastTop ? Number(lastTop.longAccount) * 100 : null;
+  const topRatio = lastTop ? Number(lastTop.longShortRatio) : null;
+  const globShortPct = lastGlob ? Number(lastGlob.shortAccount) * 100 : null;
+  const globLongPct = lastGlob ? Number(lastGlob.longAccount) * 100 : null;
+
+  let oiChgPct = null, oiUsd = null;
+  if (oi5m.length >= 2) {
+    const firstOi = Number(oi5m[0].sumOpenInterest);
+    const lastOi = Number(oi5m[oi5m.length - 1].sumOpenInterest);
+    oiUsd = Number(oi5m[oi5m.length - 1].sumOpenInterestValue);
+    oiChgPct = firstOi > 0 ? ((lastOi - firstOi) / firstOi) * 100 : 0;
+  }
+
+  const t = state.tickers.get(symbol);
+  const chg24 = t ? t.chg24 : 0;
+
+  // Signal flags (includes dead low-volume coins like HOMEUSDT before 15:21 IST)
+  const isIgnition = volMult >= 8 && peakVol >= 50000 && peakChg >= 1.2 && peakBuyPct >= 52;
+  const isWhaleCoil = topLongPct !== null && globLongPct !== null &&
+    ((topLongPct >= 66 && globLongPct <= 58 && Math.abs(chg24) <= 12) ||
+     (topLongPct <= 34 && globLongPct >= 42 && Math.abs(chg24) <= 12));
+  const isSqueeze = (globShortPct !== null && globShortPct >= 58) && (oiChgPct !== null && oiChgPct >= 4);
+
+  let score = 0;
+  if (isIgnition) score += 50 + Math.min(volMult, 30);
+  if (isSqueeze) score += 35 + Math.min(oiChgPct || 0, 20);
+  if (isWhaleCoil) score += 28 + Math.abs((topLongPct || 50) - (globLongPct || 50));
+  if (volMult >= 4) score += Math.min(volMult * 1.5, 18);
+
+  const info = {
+    symbol, volMult, peakVol, avgBaseVol, peakChg, peakBuyPct,
+    topLongPct, topRatio, globShortPct, globLongPct, oiChgPct, oiUsd,
+    isIgnition, isWhaleCoil, isSqueeze, score,
+    k1m, updatedAt: Date.now()
+  };
+
+  state.metrics.set(symbol, info);
+  if (isIgnition && !state.alerted.has(symbol)) {
+    state.alerted.add(symbol);
+    beep();
+  }
+  return info;
+}
+
+async function runDeepScan() {
+  const btn = document.getElementById("btnDeepScan");
+  if (state.scanning) {
+    state.stopRequested = true;
+    btn.textContent = "Stopping…";
+    return;
+  }
+
+  state.scanning = true;
+  state.stopRequested = false;
+  state.rateLimited = false;
+  btn.textContent = "■ Stop Scan";
+  btn.classList.remove("primary");
+  btn.classList.add("active");
+
+  if (state.tickers.size === 0) await loadTickers();
+
+  // Scan ALL active USDT perpetuals including truly dead / low-volume coins (no floor, no 40 cap!)
+  // Priority order: top movers first -> quiet/dead flat bases next -> rest of market
+  const all = Array.from(state.tickers.values()).filter(t => t.price > 0);
+  const movers = [...all].sort((a, b) => Math.abs(b.chg24) - Math.abs(a.chg24)).slice(0, 30);
+  const deadFirst = [...all]
+    .filter(t => Math.abs(t.chg24) < 6)
+    .sort((a, b) => a.quoteVol - b.quoteVol);
+  const rest = [...all].sort((a, b) => b.quoteVol - a.quoteVol);
+
+  const targets = Array.from(new Set([
+    ...movers.map(x => x.symbol),
+    ...deadFirst.map(x => x.symbol),
+    ...rest.map(x => x.symbol),
+  ]));
+
+  const progWrap = document.getElementById("progWrap");
+  const progFill = document.getElementById("progFill");
+  const progText = document.getElementById("progText");
+  const progPct = document.getElementById("progPct");
+  progWrap.classList.add("show");
+
+  const batchSize = 4;
+  let scanned = 0;
+  for (let i = 0; i < targets.length; i += batchSize) {
+    if (state.stopRequested) break;
+    const chunk = targets.slice(i, i + batchSize);
+    await Promise.allSettled(chunk.map(sym => analyzeSymbol(sym)));
+    scanned = Math.min(i + batchSize, targets.length);
+    const pct = Math.round((scanned / targets.length) * 100);
+    progFill.style.width = pct + "%";
+    progPct.textContent = pct + "%";
+    progText.textContent = `Scanning ALL perps: ${scanned}/${targets.length}${state.rateLimited ? " (cooling down…)" : ""}`;
+    renderList();
+
+    if (state.rateLimited) {
+      await sleep(3000);
+      state.rateLimited = false;
+    } else if (i + batchSize < targets.length) {
+      await sleep(180);
+    }
+  }
+
+  progWrap.classList.remove("show");
+  state.scanning = false;
+  state.stopRequested = false;
+  btn.textContent = "Scan ALL";
+  btn.classList.add("primary");
+  btn.classList.remove("active");
+}
+
+function updateStats() {
+  let ign = 0, whale = 0, sqz = 0;
+  for (const m of state.metrics.values()) {
+    if (m.isIgnition) ign++;
+    if (m.isWhaleCoil) whale++;
+    if (m.isSqueeze) sqz++;
+  }
+  document.getElementById("stIgn").textContent = ign;
+  document.getElementById("stWhale").textContent = whale;
+  document.getElementById("stSqz").textContent = sqz;
+  renderTopWatchlist();
+}
+
+// Compute a 0-100 similarity score against the exact HOMEUSDT pre-blast signature:
+// flat/low base + whales heavily long vs retail + rising OI + early 1m volume awakening.
+function homePatternScore(m, t) {
+  if (!m || !t) return 0;
+  let pts = 0;
+  // 1) Whale positioning skew vs retail (up to 40 pts)
+  if (m.topLongPct != null && m.globLongPct != null) {
+    const whaleEdge = m.topLongPct - m.globLongPct;
+    if (m.topLongPct >= 62 && whaleEdge > 6) {
+      pts += Math.min(40, Math.round((m.topLongPct - 55) * 1.1 + whaleEdge * 0.8));
+    }
+  }
+  // 2) Early 1m volume awakening (up to 30 pts)
+  if (m.volMult >= 3 && m.peakBuyPct >= 52) {
+    pts += Math.min(30, Math.round(m.volMult * 2.2));
+  }
+  // 3) Rising Open Interest / retail shorting (up to 20 pts)
+  if (m.oiChgPct != null && m.oiChgPct > 0.5) pts += Math.min(12, Math.round(m.oiChgPct * 2));
+  if (m.globShortPct != null && m.globShortPct >= 52) pts += Math.min(8, Math.round((m.globShortPct - 50) * 0.6));
+  // 4) Still relatively early / un-pumped base bonus (up to 10 pts)
+  if (t.chg24 >= -6 && t.chg24 <= 15) pts += 10;
+  else if (t.chg24 > 35) pts -= 18; // Already extended
+  return Math.max(0, Math.min(100, pts));
+}
+
+function renderTopWatchlist() {
+  const strip = document.getElementById("topWatchStrip");
+  if (!strip) return;
+  const candidates = [];
+  for (const [sym, m] of state.metrics.entries()) {
+    const t = state.tickers.get(sym);
+    if (!t) continue;
+    const hScore = homePatternScore(m, t);
+    if (hScore >= 28) candidates.push({ sym, m, t, hScore });
+  }
+  candidates.sort((a, b) => b.hScore - a.hScore);
+  const top = candidates.slice(0, 8);
+  if (!top.length) {
+    strip.innerHTML = `<div class="watch-card empty-card">${
+      state.scanning
+        ? `Checking all USDT perps (${state.metrics.size} scanned)… strong HOME-pattern setups will pin here automatically.`
+        : "No strong pre-blast setups found yet. Tap <strong>Scan ALL</strong> to refresh."
+    }</div>`;
+    return;
+  }
+  strip.innerHTML = top.map(({ sym, m, t, hScore }) => {
+    const wTxt = m.topLongPct != null ? `Whale ${m.topLongPct.toFixed(0)}%L` : "Whale —";
+    const rTxt = m.globShortPct != null ? `Ret ${m.globShortPct.toFixed(0)}%S` : "";
+    const oiTxt = m.oiChgPct != null ? `OI ${m.oiChgPct >= 0 ? "+" : ""}${m.oiChgPct.toFixed(1)}%` : "";
+    return `
+      <div class="watch-card" onclick="openInspector('${sym}')">
+        <div class="wc-top">
+          <span class="wc-sym">${sym.replace("USDT","")}</span>
+          <span class="wc-score">${hScore}/100</span>
+        </div>
+        <div class="wc-price">${fmtPrice(t.price)} <span class="${pctCls(t.chg24)}">${t.chg24 >= 0 ? "+" : ""}${t.chg24.toFixed(1)}%</span></div>
+        <div class="wc-meta">${wTxt}${rTxt ? " · " + rTxt : ""}<br>1m ${m.volMult.toFixed(1)}×${oiTxt ? " · " + oiTxt : ""}</div>
+      </div>`;
+  }).join("");
+}
+
+function renderList() {
+  updateStats();
+  const q = state.search.trim().toUpperCase();
+  const tab = state.activeTab;
+
+  let rows = Array.from(state.tickers.values());
+  if (q) rows = rows.filter(t => t.symbol.includes(q));
+
+  if (tab === "ignition") {
+    rows = rows.filter(t => state.metrics.get(t.symbol)?.isIgnition);
+  } else if (tab === "whale") {
+    rows = rows.filter(t => state.metrics.get(t.symbol)?.isWhaleCoil);
+  } else if (tab === "squeeze") {
+    rows = rows.filter(t => state.metrics.get(t.symbol)?.isSqueeze);
+  } else if (tab === "lowvol") {
+    rows = rows.filter(t => Math.abs(t.chg24) <= 4 && t.quoteVol < 25000000);
+  }
+
+  rows.sort((a, b) => {
+    const ma = state.metrics.get(a.symbol);
+    const mb = state.metrics.get(b.symbol);
+    if (tab === "lowvol") return a.quoteVol - b.quoteVol;
+    const sa = ma ? ma.score : (Math.abs(a.chg24) > 15 ? 5 : 0);
+    const sb = mb ? mb.score : (Math.abs(b.chg24) > 15 ? 5 : 0);
+    if (sb !== sa) return sb - sa;
+    return Math.abs(b.chg24) - Math.abs(a.chg24);
+  });
+
+  const shown = rows.slice(0, q ? 100 : 120);
+  const el = document.getElementById("coinList");
+  if (!shown.length) {
+    el.innerHTML = `<div class="empty">${
+      state.metrics.size === 0 && ["ignition","whale","squeeze"].includes(tab)
+        ? 'Tap <strong>Deep Scan</strong> above to detect live signals across USDT perpetuals.'
+        : 'No matching coins right now. Try <strong>All Signals</strong> or run <strong>Deep Scan</strong>.'
+    }</div>`;
+    return;
+  }
+
+  el.innerHTML = shown.map(t => {
+    const m = state.metrics.get(t.symbol);
+    let badges = "";
+    if (m?.isIgnition) badges += `<span class="badge b-fire">🔥 ${m.volMult.toFixed(0)}× 1m</span>`;
+    if (m?.isWhaleCoil) badges += `<span class="badge b-whale">🐋 ${m.topLongPct >= 66 ? "LONG" : "SHORT"}</span>`;
+    if (m?.isSqueeze) badges += `<span class="badge b-squeeze">⚡ Squeeze</span>`;
+    if (!badges && Math.abs(t.chg24) <= 3 && t.quoteVol < 30000000) badges = `<span class="badge b-dead">Flat Base</span>`;
+
+    const volSpikeTxt = m ? `${m.volMult.toFixed(1)}×` : "—";
+    const topLsTxt = m?.topLongPct != null ? `${m.topLongPct.toFixed(0)}% L` : "—";
+    const retShTxt = m?.globShortPct != null ? `${m.globShortPct.toFixed(0)}% S` : "—";
+    const oiTxt = m?.oiChgPct != null ? `${m.oiChgPct >= 0 ? "+" : ""}${m.oiChgPct.toFixed(1)}%` : "—";
+
+    return `
+      <div class="card" onclick="openInspector('${t.symbol}')">
+        <div class="card-top">
+          <div class="sym-wrap">
+            <span class="sym">${t.symbol.replace("USDT","")}<span style="color:var(--muted);font-weight:500;font-size:11px">/USDT</span></span>
+            ${badges}
+          </div>
+          <div class="price-col">
+            <div class="price">${fmtPrice(t.price)}</div>
+            <div class="chg ${pctCls(t.chg24)}">${t.chg24 >= 0 ? "+" : ""}${t.chg24.toFixed(2)}%</div>
+          </div>
+        </div>
+        <div class="metrics">
+          <div><div class="m-k">24h Vol</div><div class="m-v">${fmtUsd(t.quoteVol)}</div></div>
+          <div><div class="m-k">1m Spike</div><div class="m-v ${m?.volMult >= 8 ? "warn" : ""}">${volSpikeTxt}</div></div>
+          <div><div class="m-k">Whale L%</div><div class="m-v ${m?.topLongPct >= 65 ? "pos" : (m?.topLongPct <= 35 ? "neg" : "")}">${topLsTxt}</div></div>
+          <div><div class="m-k">Retail S% / OI</div><div class="m-v ${m?.globShortPct >= 58 ? "pos" : ""}">${retShTxt} · ${oiTxt}</div></div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+async function openInspector(symbol) {
+  const backdrop = document.getElementById("drawerBackdrop");
+  const drawer = document.getElementById("drawer");
+  const title = document.getElementById("dTitle");
+  const sub = document.getElementById("dSub");
+  const body = document.getElementById("dBody");
+  backdrop.classList.add("open");
+  // Place modal right where the user is currently scrolled (fixes stretched Android WebViews)
+  const y = Math.max(16, (window.scrollY || document.documentElement.scrollTop || 0) + 28);
+  drawer.style.marginTop = y + "px";
+  setTimeout(() => {
+    try { drawer.scrollIntoView({ behavior: "smooth", block: "center" }); } catch {}
+  }, 20);
+  title.textContent = symbol;
+  const t = state.tickers.get(symbol);
+  sub.textContent = t ? `Price ${fmtPrice(t.price)} · 24h ${t.chg24 >= 0 ? "+" : ""}${t.chg24.toFixed(2)}% · Vol ${fmtUsd(t.quoteVol)}` : "Binance USDT Perpetual";
+  body.innerHTML = `<div class="empty">Fetching live 1m volume, OI & whale positioning…</div>`;
+
+  try {
+    const m = await analyzeSymbol(symbol);
+    if (!m) { body.innerHTML = `<div class="empty">Not enough candle data.</div>`; return; }
+    const maxV = Math.max(...m.k1m.map(k => Number(k[7])), 1);
+    const bars = m.k1m.map(k => {
+      const v = Number(k[7]);
+      const up = Number(k[4]) >= Number(k[1]);
+      const h = Math.max(4, Math.round((v / maxV) * 52));
+      return `<div class="spark-bar" style="height:${h}px;background:${up ? "var(--green)" : "var(--red)"}" title="${fmtUsd(v)}"></div>`;
+    }).join("");
+
+    const topL = m.topLongPct ?? 50;
+    const globL = m.globLongPct ?? 50;
+    body.innerHTML = `
+      <div class="metrics" style="border-top:none;margin-top:0;padding-top:0;">
+        <div><div class="m-k">1m Spike</div><div class="m-v warn">${m.volMult.toFixed(1)}× avg</div></div>
+        <div><div class="m-k">Peak 1m Vol</div><div class="m-v">${fmtUsd(m.peakVol)}</div></div>
+        <div><div class="m-k">Taker Buy</div><div class="m-v ${m.peakBuyPct >= 52 ? "pos" : "neg"}">${m.peakBuyPct.toFixed(1)}%</div></div>
+        <div><div class="m-k">OI (15m Δ)</div><div class="m-v ${m.oiChgPct >= 4 ? "pos" : ""}">${m.oiChgPct != null ? (m.oiChgPct >= 0 ? "+" : "") + m.oiChgPct.toFixed(1) + "%" : "—"}</div></div>
+      </div>
+
+      <div class="bar-row" style="margin-top:14px;">
+        <div class="bar-label"><span>🐋 Top Traders (Whales)</span><span><strong class="pos">${topL.toFixed(1)}% Long</strong> · ${(100 - topL).toFixed(1)}% Short</span></div>
+        <div class="dual-bar"><div class="dual-long" style="width:${topL}%"></div><div class="dual-short" style="width:${100 - topL}%"></div></div>
+      </div>
+
+      <div class="bar-row">
+        <div class="bar-label"><span>👥 Global Accounts (Retail)</span><span>${globL.toFixed(1)}% Long · <strong class="neg">${(100 - globL).toFixed(1)}% Short</strong></span></div>
+        <div class="dual-bar"><div class="dual-long" style="width:${globL}%"></div><div class="dual-short" style="width:${100 - globL}%"></div></div>
+      </div>
+
+      <div class="tiny" style="margin-top:10px;">Last 16 × 1-minute volume candles (green = buy close, red = sell close)</div>
+      <div class="spark">${bars}</div>
+
+      <div class="drawer-actions">
+        <a class="a-green" href="https://www.binance.com/en/futures/${symbol}">Binance Futures</a>
+        <a class="a-dark" href="https://www.tradingview.com/chart/?symbol=BINANCE:${symbol}.P">TradingView</a>
+      </div>
+    `;
+    renderList();
+  } catch (e) {
+    body.innerHTML = `<div class="empty">Failed to load details (${e.message}).</div>`;
+  }
+}
+
+document.getElementById("btnCloseDrawer").onclick = () => document.getElementById("drawerBackdrop").classList.remove("open");
+document.getElementById("drawerBackdrop").onclick = (e) => { if (e.target.id === "drawerBackdrop") e.target.classList.remove("open"); };
+document.getElementById("searchInput").oninput = (e) => { state.search = e.target.value; renderList(); };
+document.getElementById("btnDeepScan").onclick = runDeepScan;
+document.getElementById("btnRefresh").onclick = async () => { await loadTickers(); runDeepScan(); };
+document.getElementById("btnSound").onclick = (e) => {
+  state.soundOn = !state.soundOn;
+  e.target.textContent = "Sound: " + (state.soundOn ? "ON" : "OFF");
+  e.target.classList.toggle("active", state.soundOn);
+  if (state.soundOn) beep();
+};
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.activeTab = btn.dataset.tab;
+    renderList();
+  };
+});
+
+(async function init() {
+  await loadTickers();
+  connectWs();
+  runDeepScan();
+  setInterval(loadTickers, 20000);
+})();
+</script>
+</body>
+</html>

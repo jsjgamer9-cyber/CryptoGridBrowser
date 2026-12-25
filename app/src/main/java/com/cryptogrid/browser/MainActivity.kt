@@ -7,8 +7,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
-import android.webkit.WebStorage
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -16,21 +19,51 @@ import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.PopupMenu
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.GravityCompat
 import androidx.core.view.WindowCompat
+import androidx.drawerlayout.widget.DrawerLayout
 
 class MainActivity : AppCompatActivity(), BrowserPaneView.PaneListener {
 
+    private enum class AppSection(val title: String) {
+        BROWSER("GRID"),
+        SCANNER("SCANNER"),
+        TERMINAL("TERMINAL"),
+        CALCULATOR("RISK CALC"),
+        JOURNAL("JOURNAL")
+    }
+
     private lateinit var prefs: PreferencesManager
+    private lateinit var journal: TradeJournal
+    private lateinit var drawerLayout: DrawerLayout
     private lateinit var topBar: LinearLayout
+    private lateinit var topSectionTitle: TextView
+    private lateinit var browserLayoutControls: LinearLayout
+    private lateinit var topModePill: TextView
+    private lateinit var adBlockWrap: FrameLayout
+
     private lateinit var container: MultiWindowContainer
+    private lateinit var scannerContainer: FrameLayout
+    private lateinit var terminalContainer: FrameLayout
+    private lateinit var calculatorContainer: FrameLayout
+    private lateinit var journalContainer: FrameLayout
     private lateinit var btnRestoreZen: TextView
     private lateinit var fullscreenContainer: FrameLayout
+
+    private lateinit var navBrowser: TextView
+    private lateinit var navScanner: TextView
+    private lateinit var navTerminal: TextView
+    private lateinit var navCalculator: TextView
+    private lateinit var navJournal: TextView
+    private lateinit var navApiSettings: TextView
 
     private lateinit var btnLayoutSingle: ImageButton
     private lateinit var btnLayoutSplitV: ImageButton
@@ -42,8 +75,14 @@ class MainActivity : AppCompatActivity(), BrowserPaneView.PaneListener {
     private lateinit var btnZen: ImageButton
     private lateinit var btnMore: ImageButton
 
+    private lateinit var scannerWebView: WebView
+    private lateinit var terminalView: TradingTerminalView
+    private lateinit var calculatorView: RiskCalculatorView
+    private lateinit var journalView: TradeJournalView
+
     private val panes = ArrayList<BrowserPaneView>(4)
     private var activePaneIndex: Int = 0
+    private var currentSection: AppSection = AppSection.BROWSER
     private var isZenMode: Boolean = false
     private var customFullscreenView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
@@ -53,15 +92,18 @@ class MainActivity : AppCompatActivity(), BrowserPaneView.PaneListener {
         setContentView(R.layout.activity_main)
 
         prefs = PreferencesManager(this)
+        journal = TradeJournal(this)
         AdBlocker.enabled = prefs.adBlockEnabled
         activePaneIndex = prefs.activePaneIndex
 
         applyDarkSystemBars()
         bindViews()
         initPanes()
+        initTradingModules()
         applyKeepScreenOn(prefs.keepScreenOn)
         updateLayoutButtons(prefs.layoutMode)
         updateAdBlockUi()
+        switchSection(AppSection.BROWSER)
         setupBackNavigation()
     }
 
@@ -76,10 +118,27 @@ class MainActivity : AppCompatActivity(), BrowserPaneView.PaneListener {
     }
 
     private fun bindViews() {
+        drawerLayout = findViewById(R.id.drawerLayout)
         topBar = findViewById(R.id.topBar)
+        topSectionTitle = findViewById(R.id.topSectionTitle)
+        browserLayoutControls = findViewById(R.id.browserLayoutControls)
+        topModePill = findViewById(R.id.topModePill)
+        adBlockWrap = findViewById(R.id.adBlockWrap)
+
         container = findViewById(R.id.multiWindowContainer)
+        scannerContainer = findViewById(R.id.scannerContainer)
+        terminalContainer = findViewById(R.id.terminalContainer)
+        calculatorContainer = findViewById(R.id.calculatorContainer)
+        journalContainer = findViewById(R.id.journalContainer)
         btnRestoreZen = findViewById(R.id.btnRestoreZen)
         fullscreenContainer = findViewById(R.id.fullscreenContainer)
+
+        navBrowser = findViewById(R.id.navBrowser)
+        navScanner = findViewById(R.id.navScanner)
+        navTerminal = findViewById(R.id.navTerminal)
+        navCalculator = findViewById(R.id.navCalculator)
+        navJournal = findViewById(R.id.navJournal)
+        navApiSettings = findViewById(R.id.navApiSettings)
 
         btnLayoutSingle = findViewById(R.id.btnLayoutSingle)
         btnLayoutSplitV = findViewById(R.id.btnLayoutSplitV)
@@ -90,6 +149,20 @@ class MainActivity : AppCompatActivity(), BrowserPaneView.PaneListener {
         adBlockBadge = findViewById(R.id.adBlockBadge)
         btnZen = findViewById(R.id.btnZen)
         btnMore = findViewById(R.id.btnMore)
+
+        findViewById<ImageButton>(R.id.btnMenuDrawer).setOnClickListener {
+            drawerLayout.openDrawer(GravityCompat.START)
+        }
+
+        navBrowser.setOnClickListener { switchSection(AppSection.BROWSER); drawerLayout.closeDrawers() }
+        navScanner.setOnClickListener { switchSection(AppSection.SCANNER); drawerLayout.closeDrawers() }
+        navTerminal.setOnClickListener { switchSection(AppSection.TERMINAL); drawerLayout.closeDrawers() }
+        navCalculator.setOnClickListener { switchSection(AppSection.CALCULATOR); drawerLayout.closeDrawers() }
+        navJournal.setOnClickListener { switchSection(AppSection.JOURNAL); drawerLayout.closeDrawers() }
+        navApiSettings.setOnClickListener {
+            drawerLayout.closeDrawers()
+            showApiSettingsDialog()
+        }
 
         btnLayoutSingle.setOnClickListener { switchLayout(LayoutMode.SINGLE) }
         btnLayoutSplitV.setOnClickListener { switchLayout(LayoutMode.SPLIT_VERTICAL) }
@@ -111,7 +184,6 @@ class MainActivity : AppCompatActivity(), BrowserPaneView.PaneListener {
 
         btnZen.setOnClickListener { toggleZenMode(true) }
         btnRestoreZen.setOnClickListener { toggleZenMode(false) }
-
         btnMore.setOnClickListener { showOverflowMenu(it) }
     }
 
@@ -135,6 +207,147 @@ class MainActivity : AppCompatActivity(), BrowserPaneView.PaneListener {
             prefs.splitYRatio = y
             prefs.tripleBottomXRatio = tripleX
         }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun initTradingModules() {
+        journalView = TradeJournalView(this, journal)
+        journalContainer.addView(journalView)
+
+        calculatorView = RiskCalculatorView(this)
+        calculatorContainer.addView(calculatorView)
+
+        terminalView = TradingTerminalView(
+            context = this,
+            prefs = prefs,
+            journal = journal,
+            onRequestApiSettings = { showApiSettingsDialog() },
+            onJournalUpdated = { journalView.refresh() }
+        )
+        terminalContainer.addView(terminalView)
+
+        scannerWebView = WebView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+            setBackgroundColor(Color.parseColor("#0B0E14"))
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = true
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            webViewClient = WebViewClient()
+            webChromeClient = WebChromeClient()
+            addJavascriptInterface(ScannerBridge(), "AndroidBridge")
+            loadUrl("file:///android_asset/scanner.html")
+        }
+        scannerContainer.addView(scannerWebView)
+    }
+
+    inner class ScannerBridge {
+        @JavascriptInterface
+        fun openInTerminal(symbol: String, side: String, price: Double, sl: Double, tp: Double, score: Int) {
+            runOnUiThread {
+                terminalView.prefillFromScanner(symbol, side, price, sl, tp)
+                switchSection(AppSection.TERMINAL)
+            }
+        }
+
+        @JavascriptInterface
+        fun openInBrowser(symbol: String) {
+            runOnUiThread {
+                panes[activePaneIndex].loadUrl("https://www.binance.com/en/futures/$symbol")
+                switchSection(AppSection.BROWSER)
+            }
+        }
+
+        @JavascriptInterface
+        fun onSignalCandidate(symbol: String, side: String, price: Double, score: Int, reason: String) {
+            terminalView.onScannerSignal(symbol, side, price, score, reason)
+        }
+    }
+
+    private fun switchSection(section: AppSection) {
+        currentSection = section
+        topSectionTitle.text = section.title
+
+        container.visibility = if (section == AppSection.BROWSER) View.VISIBLE else View.GONE
+        scannerContainer.visibility = if (section == AppSection.SCANNER) View.VISIBLE else View.GONE
+        terminalContainer.visibility = if (section == AppSection.TERMINAL) View.VISIBLE else View.GONE
+        calculatorContainer.visibility = if (section == AppSection.CALCULATOR) View.VISIBLE else View.GONE
+        journalContainer.visibility = if (section == AppSection.JOURNAL) View.VISIBLE else View.GONE
+
+        val isBrowser = section == AppSection.BROWSER
+        browserLayoutControls.visibility = if (isBrowser) View.VISIBLE else View.GONE
+        adBlockWrap.visibility = if (isBrowser) View.VISIBLE else View.GONE
+        topModePill.visibility = if (isBrowser) View.GONE else View.VISIBLE
+        topModePill.text = prefs.tradingMode.name + (if (prefs.autoTradeArmed) " · AUTO ON" else "")
+
+        if (section == AppSection.TERMINAL) terminalView.refreshModeAndUi()
+        if (section == AppSection.JOURNAL) journalView.refresh()
+
+        val navMap = listOf(
+            navBrowser to AppSection.BROWSER,
+            navScanner to AppSection.SCANNER,
+            navTerminal to AppSection.TERMINAL,
+            navCalculator to AppSection.CALCULATOR,
+            navJournal to AppSection.JOURNAL
+        )
+        val green = ContextCompat.getColor(this, R.color.accent_green)
+        val primary = ContextCompat.getColor(this, R.color.text_primary)
+        for ((tv, sec) in navMap) {
+            val selected = sec == section
+            tv.setBackgroundResource(if (selected) R.drawable.bg_layout_button_active else R.drawable.bg_chip_button)
+            tv.setTextColor(if (selected) green else primary)
+        }
+    }
+
+    @SuppressLint("InflateParams")
+    private fun showApiSettingsDialog() {
+        val view = LayoutInflater.from(this).inflate(R.layout.dialog_api_settings, null)
+        val rgMode = view.findViewById<RadioGroup>(R.id.rgApiMode)
+        val rbPaper = view.findViewById<RadioButton>(R.id.rbModePaper)
+        val rbTest = view.findViewById<RadioButton>(R.id.rbModeTestnet)
+        val rbLive = view.findViewById<RadioButton>(R.id.rbModeLive)
+        val etKey = view.findViewById<EditText>(R.id.etApiKey)
+        val etSec = view.findViewById<EditText>(R.id.etApiSecret)
+        val etMinScore = view.findViewById<EditText>(R.id.etAutoMinScore)
+        val etMaxLoss = view.findViewById<EditText>(R.id.etAutoMaxLoss)
+        val etTp = view.findViewById<EditText>(R.id.etAutoTp)
+        val etSl = view.findViewById<EditText>(R.id.etAutoSl)
+
+        when (prefs.tradingMode) {
+            TradingMode.PAPER -> rbPaper.isChecked = true
+            TradingMode.TESTNET -> rbTest.isChecked = true
+            TradingMode.LIVE -> rbLive.isChecked = true
+        }
+        etKey.setText(prefs.binanceApiKey)
+        etSec.setText(prefs.binanceApiSecret)
+        etMinScore.setText(prefs.autoMinScore.toString())
+        etMaxLoss.setText(prefs.autoMaxDailyLossUsd.toString())
+        etTp.setText(prefs.autoTpPct.toString())
+        etSl.setText(prefs.autoSlPct.toString())
+
+        AlertDialog.Builder(this, R.style.Theme_CryptoGridBrowser_Dialog)
+            .setView(view)
+            .setPositiveButton("Save") { _, _ ->
+                prefs.tradingMode = when (rgMode.checkedRadioButtonId) {
+                    R.id.rbModeTestnet -> TradingMode.TESTNET
+                    R.id.rbModeLive -> TradingMode.LIVE
+                    else -> TradingMode.PAPER
+                }
+                prefs.binanceApiKey = etKey.text?.toString().orEmpty()
+                prefs.binanceApiSecret = etSec.text?.toString().orEmpty()
+                prefs.autoMinScore = etMinScore.text?.toString()?.toIntOrNull() ?: 70
+                prefs.autoMaxDailyLossUsd = etMaxLoss.text?.toString()?.toDoubleOrNull() ?: 5.0
+                prefs.autoTpPct = etTp.text?.toString()?.toDoubleOrNull() ?: 2.5
+                prefs.autoSlPct = etSl.text?.toString()?.toDoubleOrNull() ?: 1.2
+                terminalView.refreshModeAndUi()
+                topModePill.text = prefs.tradingMode.name + (if (prefs.autoTradeArmed) " · AUTO ON" else "")
+                Toast.makeText(this, "Saved (${prefs.tradingMode.label})", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun switchLayout(mode: LayoutMode) {
@@ -205,14 +418,14 @@ class MainActivity : AppCompatActivity(), BrowserPaneView.PaneListener {
         menu.add(0, 3, 2, if (prefs.showPaneHeaders) "Hide Window URL Bars" else "Show Window URL Bars")
         menu.add(0, 4, 3, if (prefs.keepScreenOn) "Keep Screen On: ON" else "Keep Screen On: OFF")
         menu.add(0, 5, 4, "Quick Crypto Sites (W${activePaneIndex + 1})")
-        menu.add(0, 6, 5, "Clear Cache & Ad Counter")
-        menu.add(0, 7, 6, "Clear All Cookies & Site Data")
+        menu.add(0, 6, 5, "Binance API Keys & Safety")
+        menu.add(0, 7, 6, "Clear Cache & Ad Counter")
 
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 1 -> {
-                    panes.filter { it.visibility == View.VISIBLE }.forEach { it.reload() }
-                    Toast.makeText(this, "Reloading visible windows…", Toast.LENGTH_SHORT).show()
+                    if (currentSection == AppSection.SCANNER) scannerWebView.reload()
+                    else panes.filter { it.visibility == View.VISIBLE }.forEach { it.reload() }
                 }
                 2 -> {
                     container.resetRatios()
@@ -227,39 +440,19 @@ class MainActivity : AppCompatActivity(), BrowserPaneView.PaneListener {
                     val newState = !prefs.keepScreenOn
                     prefs.keepScreenOn = newState
                     applyKeepScreenOn(newState)
-                    Toast.makeText(
-                        this,
-                        if (newState) "Screen will stay awake" else "Default screen timeout restored",
-                        Toast.LENGTH_SHORT
-                    ).show()
                 }
                 5 -> showQuickSitesDialog(activePaneIndex)
-                6 -> {
+                6 -> showApiSettingsDialog()
+                7 -> {
                     panes.forEach { it.webView.clearCache(true) }
                     AdBlocker.resetCounter()
                     updateAdBlockUi()
                     Toast.makeText(this, "Cache & ad counter cleared", Toast.LENGTH_SHORT).show()
                 }
-                7 -> confirmClearSiteData()
             }
             true
         }
         popup.show()
-    }
-
-    private fun confirmClearSiteData() {
-        AlertDialog.Builder(this, R.style.Theme_CryptoGridBrowser_Dialog)
-            .setTitle("Clear Cookies & Logins?")
-            .setMessage("This will sign you out of exchanges and clear saved site storage across all windows.")
-            .setPositiveButton("Clear") { _, _ ->
-                CookieManager.getInstance().removeAllCookies(null)
-                CookieManager.getInstance().flush()
-                WebStorage.getInstance().deleteAllData()
-                panes.forEach { it.webView.clearCache(true) }
-                Toast.makeText(this, "All site data cleared", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
     }
 
     @SuppressLint("InflateParams")
@@ -374,8 +567,10 @@ class MainActivity : AppCompatActivity(), BrowserPaneView.PaneListener {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
+                    drawerLayout.isDrawerOpen(GravityCompat.START) -> drawerLayout.closeDrawers()
                     customFullscreenView != null -> onExitFullscreen()
                     isZenMode -> toggleZenMode(false)
+                    currentSection != AppSection.BROWSER -> switchSection(AppSection.BROWSER)
                     container.maximizedPaneIndex != null -> container.maximizedPaneIndex = null
                     panes.getOrNull(activePaneIndex)?.goBackIfPossible() == true -> Unit
                     else -> {
@@ -386,8 +581,6 @@ class MainActivity : AppCompatActivity(), BrowserPaneView.PaneListener {
             }
         })
     }
-
-    // --- BrowserPaneView.PaneListener ---
 
     override fun onPaneActivated(paneIndex: Int) {
         if (activePaneIndex == paneIndex) return
@@ -408,9 +601,7 @@ class MainActivity : AppCompatActivity(), BrowserPaneView.PaneListener {
         updateAdBlockUi()
     }
 
-    override fun onUrlChanged(paneIndex: Int, url: String) {
-        // Already persisted inside BrowserPaneView
-    }
+    override fun onUrlChanged(paneIndex: Int, url: String) {}
 
     override fun onEnterFullscreen(view: View, callback: WebChromeClient.CustomViewCallback) {
         if (customFullscreenView != null) {
@@ -440,15 +631,18 @@ class MainActivity : AppCompatActivity(), BrowserPaneView.PaneListener {
         super.onPause()
         CookieManager.getInstance().flush()
         panes.forEach { it.onPausePane() }
+        scannerWebView.onPause()
     }
 
     override fun onResume() {
         super.onResume()
         panes.forEach { it.onResumePane() }
+        scannerWebView.onResume()
     }
 
     override fun onDestroy() {
         panes.forEach { it.destroyPane() }
+        scannerWebView.destroy()
         super.onDestroy()
     }
 }
