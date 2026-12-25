@@ -116,6 +116,7 @@
   .b-squeeze { background: var(--green-soft); color: var(--green); border: 1px solid rgba(0,229,160,0.35); }
   .b-trend { background: var(--green-soft); color: var(--green); }
   .b-dead { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .b-dump { background: var(--red-soft); color: var(--red); border: 1px solid rgba(246,70,93,0.4); }
 
   .price-col { text-align: right; }
   .price { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -194,6 +195,7 @@
   <button class="tab" data-tab="ignition">🔥 Ignition</button>
   <button class="tab" data-tab="whale">🐋 Whale Coil</button>
   <button class="tab" data-tab="squeeze">⚡ Squeeze Fuel</button>
+  <button class="tab" data-tab="dumprisk">🔻 Dump Risk</button>
   <button class="tab" data-tab="lowvol">😴 Quiet Bases</button>
 </div>
 
@@ -449,6 +451,9 @@ async function analyzeSymbol(symbol, deepBacktest = false) {
     ((topLongPct >= 66 && globLongPct <= 58 && Math.abs(chg24) <= 12) ||
      (topLongPct <= 34 && globLongPct >= 42 && Math.abs(chg24) <= 12));
   const isSqueeze = (globShortPct !== null && globShortPct >= 58) && (oiChgPct !== null && oiChgPct >= 4);
+  const isDumpRisk = (globLongPct !== null && globLongPct >= 57) &&
+    (topLongPct === null || topLongPct < globLongPct) &&
+    ((peakBuyPct <= 43 && volMult >= 2.2) || (chg24 >= 8 && globLongPct >= 58));
 
   // Confluence score (0-100)
   let conf = 0;
@@ -463,11 +468,11 @@ async function analyzeSymbol(symbol, deepBacktest = false) {
   else if (chg24 > 35) conf -= 18;
   conf = Math.max(0, Math.min(100, conf));
 
-  const side = (topLongPct != null && topLongPct < 36 && peakBuyPct < 48) ? "SHORT" : "LONG";
+  const side = (isDumpRisk || (topLongPct != null && topLongPct < 36 && peakBuyPct < 48)) ? "SHORT" : "LONG";
   const info = {
     symbol, price, side, volMult, peakVol, peakChg, peakBuyPct,
     topLongPct, globShortPct, globLongPct, oiChgPct,
-    isIgnition, isWhaleCoil, isSqueeze, conf, bt, emaBull, rsi14, k1m
+    isIgnition, isWhaleCoil, isSqueeze, isDumpRisk, conf, bt, emaBull, rsi14, k1m
   };
   state.metrics.set(symbol, info);
 
@@ -568,6 +573,7 @@ function renderList() {
   else if (tab === "ignition") rows = rows.filter(t => state.metrics.get(t.symbol)?.isIgnition);
   else if (tab === "whale") rows = rows.filter(t => state.metrics.get(t.symbol)?.isWhaleCoil);
   else if (tab === "squeeze") rows = rows.filter(t => state.metrics.get(t.symbol)?.isSqueeze);
+  else if (tab === "dumprisk") rows = rows.filter(t => state.metrics.get(t.symbol)?.isDumpRisk);
   else if (tab === "lowvol") rows = rows.filter(t => Math.abs(t.chg24) <= 4 && t.quoteVol < 25000000);
 
   rows.sort((a, b) => {
@@ -588,6 +594,7 @@ function renderList() {
     if (m?.isIgnition) badges += `<span class="badge b-fire">🔥 ${m.volMult.toFixed(0)}×</span>`;
     if (m?.isWhaleCoil) badges += `<span class="badge b-whale">🐋 ${m.topLongPct >= 66 ? "LONG" : "SHORT"}</span>`;
     if (m?.isSqueeze) badges += `<span class="badge b-squeeze">⚡ Squeeze</span>`;
+    if (m?.isDumpRisk) badges += `<span class="badge b-dump">🔻 Dump Risk</span>`;
     if (m && m.conf >= 55) badges += `<span class="badge b-trend">${m.conf}/100</span>`;
     if (!badges && Math.abs(t.chg24) <= 3 && t.quoteVol < 30000000) badges = `<span class="badge b-dead">Flat Base</span>`;
 
