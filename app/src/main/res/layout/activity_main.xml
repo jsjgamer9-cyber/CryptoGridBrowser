@@ -41,126 +41,24 @@
                     android:id="@+id/topSectionTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="2dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_marginStart="4dp"
                     android:fontFamily="sans-serif-black"
                     android:letterSpacing="0.04"
-                    android:text="GRID"
+                    android:text="KALUA CRYPTO VIP"
                     android:textColor="@color/accent_green"
                     android:textSize="13sp" />
 
-                <!-- Multi-window layout switcher (visible in Browser section) -->
-                <LinearLayout
-                    android:id="@+id/browserLayoutControls"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageButton
-                        android:id="@+id/btnLayoutSingle"
-                        android:layout_width="32dp"
-                        android:layout_height="30dp"
-                        android:layout_marginEnd="3dp"
-                        android:background="@drawable/bg_layout_button_inactive"
-                        android:contentDescription="1 Full Window"
-                        android:padding="6dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_layout_single" />
-
-                    <ImageButton
-                        android:id="@+id/btnLayoutSplitV"
-                        android:layout_width="32dp"
-                        android:layout_height="30dp"
-                        android:layout_marginEnd="3dp"
-                        android:background="@drawable/bg_layout_button_inactive"
-                        android:contentDescription="2 Split Top Bottom"
-                        android:padding="6dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_layout_split_v" />
-
-                    <ImageButton
-                        android:id="@+id/btnLayoutSplitH"
-                        android:layout_width="32dp"
-                        android:layout_height="30dp"
-                        android:layout_marginEnd="3dp"
-                        android:background="@drawable/bg_layout_button_inactive"
-                        android:contentDescription="2 Split Side by Side"
-                        android:padding="6dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_layout_split_h" />
-
-                    <ImageButton
-                        android:id="@+id/btnLayoutTriple"
-                        android:layout_width="32dp"
-                        android:layout_height="30dp"
-                        android:layout_marginEnd="3dp"
-                        android:background="@drawable/bg_layout_button_inactive"
-                        android:contentDescription="3 Window Split"
-                        android:padding="6dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_layout_triple" />
-
-                    <ImageButton
-                        android:id="@+id/btnLayoutGrid4"
-                        android:layout_width="32dp"
-                        android:layout_height="30dp"
-                        android:background="@drawable/bg_layout_button_active"
-                        android:contentDescription="4 Window Grid"
-                        android:padding="6dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_layout_grid4" />
-                </LinearLayout>
-
-                <!-- Status pill shown on non-browser tabs -->
                 <TextView
                     android:id="@+id/topModePill"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:gravity="end"
-                    android:paddingEnd="6dp"
-                    android:text="PAPER MODE"
+                    android:paddingEnd="8dp"
+                    android:text="PAPER"
                     android:textColor="@color/text_muted"
                     android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
-
-                <!-- Ad & Tracker Blocker shield with live badge -->
-                <FrameLayout
-                    android:id="@+id/adBlockWrap"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp">
-
-                    <ImageButton
-                        android:id="@+id/btnAdBlock"
-                        android:layout_width="34dp"
-                        android:layout_height="34dp"
-                        android:layout_gravity="center"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Toggle Ad Blocker"
-                        android:padding="7dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_shield_on" />
-
-                    <TextView
-                        android:id="@+id/adBlockBadge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="14dp"
-                        android:layout_gravity="top|end"
-                        android:layout_marginTop="2dp"
-                        android:layout_marginEnd="1dp"
-                        android:background="@drawable/bg_floating_pill"
-                        android:gravity="center"
-                        android:minWidth="14dp"
-                        android:paddingStart="3dp"
-                        android:paddingEnd="3dp"
-                        android:textColor="@color/accent_green"
-                        android:textSize="8sp"
-                        android:textStyle="bold"
-                        android:visibility="gone" />
-                </FrameLayout>
+                    android:textStyle="bold" />
 
                 <ImageButton
                     android:id="@+id/btnZen"
@@ -188,24 +86,17 @@
                 android:layout_height="1dp"
                 android:background="@color/border_inactive" />
 
-            <!-- Content Stack: Browser / Scanner / Terminal / Calculator / Journal -->
+            <!-- Content Stack: Scanner / Terminal / Calculator / Journal -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1">
 
-                <com.cryptogrid.browser.MultiWindowContainer
-                    android:id="@+id/multiWindowContainer"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@color/bg_primary" />
-
                 <FrameLayout
                     android:id="@+id/scannerContainer"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@color/bg_primary"
-                    android:visibility="gone" />
+                    android:background="@color/bg_primary" />
 
                 <FrameLayout
                     android:id="@+id/terminalContainer"
@@ -248,14 +139,6 @@
             android:textSize="11sp"
             android:textStyle="bold"
             android:visibility="gone" />
-
-        <!-- Overlay for WebView fullscreen video/charts -->
-        <FrameLayout
-            android:id="@+id/fullscreenContainer"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="#000000"
-            android:visibility="gone" />
     </FrameLayout>
 
     <!-- LEFT SLIDE-OUT PROFESSIONAL TRADING MENU -->
@@ -273,7 +156,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-black"
             android:letterSpacing="0.06"
-            android:text="CRYPTOGRID PRO"
+            android:text="KALUA CRYPTO VIP"
             android:textColor="@color/accent_green"
             android:textSize="16sp" />
 
@@ -283,7 +166,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:layout_marginBottom="16dp"
-            android:text="Multi-Window Trading Suite"
+            android:text="VIP Scanner &amp; Binance Auto-Trader"
             android:textColor="@color/text_muted"
             android:textSize="11sp" />
 
@@ -294,7 +177,7 @@
             android:background="@color/border_inactive" />
 
         <TextView
-            android:id="@+id/navBrowser"
+            android:id="@+id/navScanner"
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:layout_marginBottom="6dp"
@@ -302,22 +185,8 @@
             android:gravity="center_vertical"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:text="🌐  Multi-Window Browser"
-            android:textColor="@color/accent_green"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/navScanner"
-            android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginBottom="6dp"
-            android:background="@drawable/bg_chip_button"
-            android:gravity="center_vertical"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
             android:text="📡  Pro Confluence Scanner"
-            android:textColor="@color/text_primary"
+            android:textColor="@color/accent_green"
             android:textSize="13sp"
             android:textStyle="bold" />
 
